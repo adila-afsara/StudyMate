@@ -1,1 +1,509 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Handwritten Notes RAG — StudyMate</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ========== Theme ========== */
+        :root {
+            --bg: #f6f5fa;
+            --card: #fff;
+            --primary: #6d4ae8;
+            --primary-dark: #5636c9;
+            --primary-light: #f0ecfd;
+            --border: #e7e4f0;
+            --text: #17151f;
+            --muted: #6c6880;
+            --error: #b42337;
+            --success: #1f8a5b;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #100e17;
+                --card: #191624;
+                --primary: #9b82ff;
+                --primary-dark: #b9a8ff;
+                --primary-light: #252038;
+                --border: #2c2740;
+                --text: #eeebf7;
+                --muted: #aaa3bc;
+                --error: #fa8494;
+                --success: #82dfab;
+            }
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            color: var(--text);
+            background: var(--bg);
+            font: 15px/1.55 'Inter', sans-serif;
+        }
+        button, input, textarea { font: inherit; }
+        button { cursor: pointer; }
+        button:disabled { opacity: .6; cursor: not-allowed; }
+        a { color: inherit; }
+        :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+        .hidden { display: none !important; }
+
+        /* ========== Shared StudyMate navigation ========== */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+        }
+        .header-inner {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 12px max(3vw, 18px);
+            flex-wrap: wrap;
+        }
+        .brand { display: flex; align-items: center; gap: 9px; font-size: 19px; font-weight: 700; white-space: nowrap; }
+        .brand-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--primary); }
+        .site-nav { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; flex-wrap: wrap; }
+        .site-nav a, .site-nav .unavailable {
+            display: inline-flex;
+            padding: 8px 11px;
+            border-radius: 100px;
+            text-decoration: none;
+            white-space: nowrap;
+            color: var(--muted);
+            font-size: 13px;
+        }
+        .site-nav a:hover, .site-nav a.active { color: var(--primary-dark); background: var(--primary-light); font-weight: 600; }
+        .site-nav .unavailable { opacity: .5; cursor: default; }
+        .account { position: relative; margin-left: auto; }
+        .account-toggle { display: flex; align-items: center; gap: 8px; border: 0; background: transparent; color: var(--text); border-radius: 10px; padding: 7px; }
+        .account-toggle:hover { background: var(--bg); }
+        .account-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--primary-light); }
+        .account-label { display: grid; text-align: left; font-size: 12px; max-width: 160px; overflow: hidden; }
+        .account-label small { color: var(--muted); text-overflow: ellipsis; overflow: hidden; }
+        .account-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 50; background: var(--card); border: 1px solid var(--border); border-radius: 12px; width: 200px; padding: 6px; box-shadow: 0 16px 38px #0002; }
+        .account-menu button { display: block; width: 100%; border: 0; background: transparent; text-align: left; padding: 11px; color: var(--error); border-radius: 8px; }
+        .account-menu button:hover { background: var(--primary-light); }
+
+        /* ========== Main page and cards ========== */
+        main { max-width: 1100px; margin: 0 auto; padding: 38px 22px 60px; }
+        .page-title { margin: 0 0 5px; letter-spacing: -.025em; font-size: clamp(25px, 4vw, 34px); }
+        .subtitle { color: var(--muted); margin: 0 0 26px; }
+        .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 20px; align-items: start; }
+        .card { background: var(--card); padding: 24px; border: 1px solid var(--border); border-radius: 16px; min-width: 0; }
+        .card h2 { margin: 0 0 8px; font-size: 18px; }
+        .hint { color: var(--muted); font-size: 13px; margin: 0 0 20px; }
+        .file-label { display: block; padding: 30px 18px; border: 2px dashed var(--border); border-radius: 14px; text-align: center; cursor: pointer; }
+        .file-label:hover, .file-label:focus-within { background: var(--primary-light); border-color: var(--primary); }
+        .file-label strong { display: block; margin: 8px 0 4px; }
+        .file-label span { color: var(--muted); font-size: 12px; }
+        .file-label input { display: block; width: 100%; margin-top: 14px; font-size: 12px; }
+        .selected { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; margin: 14px 0 0; }
+        .button { border: 0; background: var(--primary); color: #fff; border-radius: 10px; padding: 11px 18px; font-weight: 600; }
+        .button:hover { background: var(--primary-dark); }
+        .button-secondary { background: var(--primary-light); color: var(--primary-dark); }
+        .button-secondary:hover { background: var(--border); }
+        .button-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+        .status { font-size: 13px; margin: 16px 0 0; color: var(--muted); min-height: 20px; }
+        .status.error { color: var(--error); }
+        .status.success { color: var(--success); }
+        .preview { width: 100%; height: 210px; object-fit: contain; background: var(--bg); border-radius: 10px; margin-top: 18px; }
+        textarea { width: 100%; min-height: 330px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; color: var(--text); background: var(--card); resize: vertical; font-size: 14px; line-height: 1.7; }
+        .preview-empty { padding: 72px 18px; border: 1px dashed var(--border); border-radius: 12px; text-align: center; color: var(--muted); }
+        .meta { color: var(--muted); font-size: 12px; margin-top: 11px; }
+        .notice { margin-top: 20px; padding: 14px 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--primary-light); color: var(--text); font-size: 13px; }
+        .field-label { display: block; margin: 14px 0 6px; font-size: 13px; font-weight: 600; }
+        #noteTitle, .chat-compose input, .note-picker-label select {
+            width: 100%; padding: 11px 13px; border: 1px solid var(--border);
+            border-radius: 10px; background: var(--card); color: var(--text); font: inherit;
+        }
+        .chat-card { margin-top: 20px; }
+        .chat-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+        .note-picker-label { display: block; min-width: min(300px, 100%); font-size: 13px; font-weight: 600; }
+        .note-picker-label select { margin-top: 7px; }
+        .chat-messages { border: 1px solid var(--border); background: var(--bg); min-height: 230px; max-height: 410px; overflow-y: auto; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+        .chat-placeholder { color: var(--muted); margin: auto; font-size: 14px; }
+        .chat-bubble { max-width: min(85%, 780px); padding: 12px 15px; border: 1px solid var(--border); border-radius: 13px; background: var(--card); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; }
+        .chat-bubble.user { align-self: flex-end; background: var(--primary-light); }
+        .chat-bubble.assistant { align-self: flex-start; }
+        .chat-sources { color: var(--muted); font-size: 12px; margin-top: 8px; white-space: normal; }
+        .chat-compose { display: flex; align-items: center; gap: 10px; margin-top: 15px; }
+        .chat-compose input { flex: 1; min-width: 0; }
+        .chat-compose button { flex: none; }
+        button:disabled { opacity: .6; cursor: not-allowed; }
+        @media (max-width: 560px) { .chat-bubble { max-width: 95%; } .chat-compose { flex-wrap: wrap; } .chat-compose button { width: 100%; } }
+        footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 45px; }
+        @media (max-width: 800px) {
+            .layout { grid-template-columns: 1fr; }
+            .header-inner { gap: 10px; }
+            .site-nav { order: 3; width: 100%; flex-basis: 100%; }
+            .account-label { display: none; }
+            main { padding: 26px 14px 40px; }
+            .card { padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- ========== Header ========== -->
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="brand"><span class="brand-icon">🎓</span> StudyMate</div>
+            <nav class="site-nav" aria-label="Main navigation">
+                <span class="unavailable" title="Dashboard route not configured">🏠 Dashboard</span>
+                <a href="{% url 'courses_page' %}">📚 My Courses</a>
+                <a href="{% url 'chatbot_page' %}">💬 Ask StudyMate</a>
+                <a href="{% url 'youtube_recommendations_page' %}">▶ YouTube Videos</a>
+                <a href="{% url 'flashcards_page' %}">🃏 Flashcards</a>
+                <a href="{% url 'quiz_page' %}">📝 Practice &amp; Quiz</a>
+                <a href="{% url 'handwritten_notes_page' %}" class="active" aria-current="page">✍️ Handwritten Notes</a>
+                <span class="unavailable" title="Games route not configured">🎮 Games</span>
+                <a href="{% url 'progress_page' %}">📈 My Progress</a>
+            </nav>
+            <div class="account">
+                <button class="account-toggle" id="accountToggle" type="button" aria-expanded="false" aria-controls="accountMenu">
+                    <span class="account-icon">🧑‍🎓</span>
+                    <span class="account-label"><strong>{{ request.user.get_username|default:'Student' }}</strong><small>{{ request.user.email }}</small></span>
+                    <span aria-hidden="true">▾</span>
+                </button>
+                <div class="account-menu hidden" id="accountMenu">
+                    <button type="submit" form="logoutForm">🚪 Log out</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <form id="logoutForm" method="post" action="{% url 'account_logout' %}" class="hidden">{% csrf_token %}</form>
+
+    <!-- ========== Main content ========== -->
+    <main>
+        <h1 class="page-title">✍️ Handwritten Notes</h1>
+        <p class="subtitle">Upload handwritten notes, verify the transcription, then ask questions using RAG.</p>
+
+        <div class="layout">
+            <!-- Upload card -->
+            <section class="card" aria-labelledby="uploadTitle">
+                <h2 id="uploadTitle">1. Upload your notes</h2>
+                <p class="hint">Supports JPG, PNG and PDF. Maximum 12 MB, up to 10 PDF pages.</p>
+                <form id="extractForm" action="{% url 'extract_handwritten_notes' %}" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <label class="file-label" for="noteFile">
+                        <span aria-hidden="true" style="font-size:30px">📷</span>
+                        <strong>Choose a handwritten note</strong>
+                        <span>Phone photo or scanned document</span>
+                        <input type="file" id="noteFile" name="file" accept="image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf" required>
+                    </label>
+                    <p class="selected" id="selectedFile">No file selected</p>
+                    <img id="imagePreview" class="preview hidden" alt="Preview of the selected handwritten note">
+                    <div class="button-row">
+                        <button class="button" type="submit" id="extractButton">✨ Extract handwriting</button>
+                    </div>
+                    <p class="status" id="status" role="status" aria-live="polite"></p>
+                </form>
+            </section>
+
+            <!-- Editable transcription card -->
+            <section class="card" aria-labelledby="resultTitle">
+                <h2 id="resultTitle">2. Review extracted text</h2>
+                <p class="hint">Gemini can misread handwriting. Edit the text before you use it for studying.</p>
+                <div class="preview-empty" id="emptyResult">Your transcription will appear here after extraction.</div>
+                <div id="resultContent" class="hidden">
+                    <label for="transcription" style="display:block;margin-bottom:8px;font-size:13px;font-weight:600">Editable transcription</label>
+                    <textarea id="transcription" spellcheck="true"></textarea>
+                    <p id="resultMeta" class="meta"></p>
+                    <label for="noteTitle" class="field-label">Note title</label>
+                    <input id="noteTitle" type="text" maxlength="255" placeholder="e.g. Week 4 handwritten notes" autocomplete="off">
+                    <div class="button-row">
+                        <button class="button" id="indexButton" type="button">📚 Save &amp; Index for RAG</button>
+                        <button class="button button-secondary" id="copyButton" type="button">📋 Copy text</button>
+                        <button class="button button-secondary" id="downloadButton" type="button">⬇ Download TXT</button>
+                    </div>
+                    <p class="status" id="indexStatus" role="status" aria-live="polite"></p>
+                </div>
+            </section>
+        </div>
+
+        <!-- Independent RAG assistant: retrieves only the selected handwritten note -->
+        <section class="card chat-card" aria-labelledby="chatTitle">
+            <div class="chat-top">
+                <div>
+                    <h2 id="chatTitle">3. Ask Your Handwritten Notes</h2>
+                    <p class="hint">Answers are grounded in retrieved FAISS chunks from the selected note.</p>
+                </div>
+                <label class="note-picker-label" for="savedNoteSelect">Indexed note
+                    <select id="savedNoteSelect"><option value="">Loading indexed notes…</option></select>
+                </label>
+            </div>
+            <div class="chat-messages" id="chatMessages" aria-live="polite">
+                <p class="chat-placeholder">Choose an indexed note and ask a question.</p>
+            </div>
+            <form id="chatForm" class="chat-compose">
+                <input id="chatQuestion" maxlength="2000" placeholder="Ask about your handwritten notes…" aria-label="Question about the selected handwritten note" required>
+                <button class="button" id="askButton" type="submit">Send ↗</button>
+            </form>
+            <p id="chatStatus" class="status" role="status"></p>
+        </section>
+
+        <p class="notice"><strong>How it works:</strong> The original image/PDF is sent to Gemini for transcription. After you review the text, Save &amp; Index stores your corrected transcription in MySQL, creates overlapping chunks and a private FAISS index. The independent chat retrieves relevant chunks before asking Gemini to answer. Never upload sensitive notes without permission.</p>
+        <footer>🎓 StudyMate · Handwritten Notes Recognition</footer>
+    </main>
+
+    <script>
+        // ========== Account menu ==========
+        const accountToggle = document.getElementById('accountToggle');
+        const accountMenu = document.getElementById('accountMenu');
+
+        function setAccountMenu(open) {
+            accountMenu.classList.toggle('hidden', !open);
+            accountToggle.setAttribute('aria-expanded', String(open));
+        }
+
+        accountToggle.addEventListener('click', (event) => {
+            event.stopPropagation();
+            setAccountMenu(accountMenu.classList.contains('hidden'));
+        });
+        document.addEventListener('click', (event) => {
+            if (!accountMenu.contains(event.target) && !accountToggle.contains(event.target)) {
+                setAccountMenu(false);
+            }
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') setAccountMenu(false);
+        });
+
+        // ========== Upload and image preview ==========
+        const form = document.getElementById('extractForm');
+        const fileInput = document.getElementById('noteFile');
+        const preview = document.getElementById('imagePreview');
+        const selectedFile = document.getElementById('selectedFile');
+        const extractButton = document.getElementById('extractButton');
+        const statusBox = document.getElementById('status');
+        const emptyResult = document.getElementById('emptyResult');
+        const resultContent = document.getElementById('resultContent');
+        const transcription = document.getElementById('transcription');
+        const resultMeta = document.getElementById('resultMeta');
+        let imageUrl = null;
+
+        function setStatus(message, kind = '') {
+            statusBox.textContent = message;
+            statusBox.className = `status ${kind}`;
+        }
+
+        fileInput.addEventListener('change', () => {
+            const file = fileInput.files[0];
+            if (imageUrl) URL.revokeObjectURL(imageUrl);
+            imageUrl = null;
+            preview.classList.add('hidden');
+            preview.removeAttribute('src');
+            selectedFile.textContent = file ? `${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)` : 'No file selected';
+            setStatus('');
+            emptyResult.classList.remove('hidden');
+            resultContent.classList.add('hidden');
+            transcription.value = '';
+            if (file && file.type.startsWith('image/')) {
+                imageUrl = URL.createObjectURL(file);
+                preview.src = imageUrl;
+                preview.classList.remove('hidden');
+            }
+        });
+
+        // ========== Gemini recognition request ==========
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const file = fileInput.files[0];
+            if (!file) return setStatus('Please choose a file first.', 'error');
+            if (file.size > 12 * 1024 * 1024) return setStatus('File must be 12 MB or smaller.', 'error');
+
+            extractButton.disabled = true;
+            extractButton.textContent = '⏳ Recognizing handwriting…';
+            setStatus('Sending the note for text extraction…');
+            emptyResult.classList.remove('hidden');
+            resultContent.classList.add('hidden');
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: new FormData(form),
+                    credentials: 'same-origin',
+                    headers: { 'Accept': 'application/json' },
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(data.error || `Extraction failed (HTTP ${response.status}).`);
+                transcription.value = data.text || '';
+                resultMeta.textContent = `${data.pages || 1} page(s) · ${transcription.value.length} characters · Not indexed yet`;
+                emptyResult.classList.add('hidden');
+                resultContent.classList.remove('hidden');
+                setStatus('✓ Extraction complete. Review and correct the text before using it.', 'success');
+            } catch (error) {
+                setStatus(error.message || 'Unable to extract handwritten text.', 'error');
+            } finally {
+                extractButton.disabled = false;
+                extractButton.textContent = '✨ Extract handwriting';
+            }
+        });
+
+        // ========== Export corrected transcription ==========
+        document.getElementById('copyButton').addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(transcription.value);
+                setStatus('Copied corrected text to clipboard.', 'success');
+            } catch (error) {
+                transcription.focus();
+                transcription.select();
+                setStatus('Clipboard unavailable. Select the text and press Ctrl+C.', 'error');
+            }
+        });
+
+        document.getElementById('downloadButton').addEventListener('click', () => {
+            const textFile = new Blob([transcription.value], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(textFile);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'studymate_handwritten_transcription.txt';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+        });
+    </script>
+
+    <script>
+        // ========== Independent Handwritten Notes RAG ==========
+        // This code never calls or changes the existing Ask StudyMate endpoint.
+        const indexButton = document.getElementById('indexButton');
+        const indexStatus = document.getElementById('indexStatus');
+        const noteTitleInput = document.getElementById('noteTitle');
+        const noteSelect = document.getElementById('savedNoteSelect');
+        const chatForm = document.getElementById('chatForm');
+        const chatQuestion = document.getElementById('chatQuestion');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatStatus = document.getElementById('chatStatus');
+        const askButton = document.getElementById('askButton');
+        const csrfToken = document.querySelector('#extractForm input[name="csrfmiddlewaretoken"]').value;
+
+        const urls = {
+            index: "{% url 'index_handwritten_note' %}",
+            list: "{% url 'list_handwritten_notes' %}",
+            ask: "{% url 'ask_handwritten_note' %}",
+        };
+
+        function showIndexStatus(message, isError = false) {
+            indexStatus.textContent = message;
+            indexStatus.className = `status ${isError ? 'error' : 'success'}`;
+        }
+
+        async function apiPost(url, body) {
+            const response = await fetch(url, {
+                method: 'POST', credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+                body: JSON.stringify(body),
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.error || `Request failed (HTTP ${response.status}).`);
+            return data;
+        }
+
+        async function loadSavedNotes(selectedId = '') {
+            const response = await fetch(urls.list, { credentials: 'same-origin' });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.error || 'Unable to load saved notes.');
+            noteSelect.replaceChildren();
+            if (!data.notes || data.notes.length === 0) {
+                noteSelect.add(new Option('No indexed notes yet', ''));
+                return;
+            }
+            noteSelect.add(new Option('Select a note', ''));
+            data.notes.forEach(note => {
+                const option = new Option(`${note.title} (${note.chunks} chunks)`, String(note.id));
+                noteSelect.add(option);
+            });
+            if (selectedId) noteSelect.value = String(selectedId);
+        }
+
+        indexButton.addEventListener('click', async () => {
+            const text = transcription.value.trim();
+            const title = noteTitleInput.value.trim();
+            if (!text) return showIndexStatus('Extract and correct the note text first.', true);
+            if (!title) return showIndexStatus('Please enter a note title.', true);
+            indexButton.disabled = true;
+            indexButton.textContent = '⏳ Generating embeddings and indexing…';
+            showIndexStatus('Building a separate FAISS index for your note…');
+            try {
+                const data = await apiPost(urls.index, {
+                    text, title, filename: fileInput.files[0]?.name || '',
+                });
+                await loadSavedNotes(data.id);
+                clearChat();
+                showIndexStatus(`✓ Saved and indexed: ${data.chunks} chunks. You can now ask questions.`);
+            } catch (error) {
+                showIndexStatus(error.message || 'Indexing failed.', true);
+            } finally {
+                indexButton.disabled = false;
+                indexButton.textContent = '📚 Save & Index for RAG';
+            }
+        });
+
+        function clearChat() {
+            chatMessages.replaceChildren();
+            const hint = document.createElement('p');
+            hint.className = 'chat-placeholder';
+            hint.textContent = 'Ask a question about the selected handwritten note.';
+            chatMessages.appendChild(hint);
+            chatStatus.textContent = '';
+        }
+
+        function appendBubble(text, role, sources = []) {
+            const placeholder = chatMessages.querySelector('.chat-placeholder');
+            if (placeholder) placeholder.remove();
+            const bubble = document.createElement('div');
+            bubble.className = `chat-bubble ${role}`;
+            bubble.textContent = text; // Intentionally NOT innerHTML: untrusted AI text is never executed.
+            if (sources.length) {
+                const sourceLine = document.createElement('div');
+                sourceLine.className = 'chat-sources';
+                sourceLine.textContent = 'Retrieved: ' + sources.map(s => `Page ${s.page}, Chunk ${s.chunk_number}`).join(' · ');
+                bubble.appendChild(sourceLine);
+            }
+            chatMessages.appendChild(bubble);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return bubble;
+        }
+
+        noteSelect.addEventListener('change', clearChat);
+        fileInput.addEventListener('change', () => {
+            showIndexStatus('');
+            noteTitleInput.value = fileInput.files[0]?.name.replace(/\.[^.]+$/, '') || '';
+        });
+
+        chatForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const noteId = noteSelect.value;
+            const question = chatQuestion.value.trim();
+            if (!noteId) { chatStatus.textContent = 'Please select an indexed note first.'; return; }
+            if (!question) return;
+            chatQuestion.value = '';
+            appendBubble(question, 'user');
+            askButton.disabled = true;
+            chatStatus.textContent = 'Retrieving matching FAISS chunks and asking Gemini…';
+            try {
+                const data = await apiPost(urls.ask, { note_id: Number(noteId), question });
+                appendBubble(data.answer, 'assistant', data.sources || []);
+                chatStatus.textContent = '';
+            } catch (error) {
+                appendBubble(error.message || 'Unable to answer.', 'assistant');
+                chatStatus.textContent = 'Request failed. Please try again.';
+            } finally {
+                askButton.disabled = false;
+                chatQuestion.focus();
+            }
+        });
+
+        loadSavedNotes().catch(error => {
+            noteSelect.replaceChildren(new Option('Unable to load notes', ''));
+            chatStatus.textContent = error.message;
+        });
+    </script>
+</body>
+</html>
 
