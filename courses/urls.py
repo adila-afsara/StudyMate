@@ -5,7 +5,9 @@ from . import views
 from . import youtube_views
 from . import flashcard_views
 from . import quiz_views
-
+from . import progress_views
+from . import handwritten_views
+from . import handwritten_rag_views
 
 
 urlpatterns = [
@@ -14,29 +16,13 @@ urlpatterns = [
     # MY COURSES
     # ========================================================
 
-    path(
-        "",
-        views.courses_page,
-        name="courses_page"
-    ),
+    path("", views.courses_page, name="courses_page"),
 
-    path(
-        "add/",
-        views.add_course,
-        name="add_course"
-    ),
+    path("add/", views.add_course, name="add_course"),
 
-    path(
-        "list/",
-        views.list_courses,
-        name="list_courses"
-    ),
+    path("list/", views.list_courses, name="list_courses"),
 
-    path(
-        "upload/",
-        views.upload_material,
-        name="upload_material"
-    ),
+    path("upload/", views.upload_material, name="upload_material"),
 
     path(
         "course-materials/",
@@ -96,45 +82,6 @@ urlpatterns = [
     # FLASHCARDS
     # ========================================================
 
-    # Flashcards page
-    path(
-        "flashcards/",
-        flashcard_views.flashcards_page,
-        name="flashcards_page"
-    ),
-
-    # Generate AI flashcards
-    path(
-        "flashcards/generate/",
-        flashcard_views.generate_flashcards_view,
-        name="generate_flashcards"
-    ),
-
-    # Retrieve saved decks from MySQL
-    path(
-        "flashcards/decks/",
-        flashcard_views.list_flashcard_decks,
-        name="list_flashcard_decks"
-    ),
-
-    # Delete a saved deck
-    path(
-        "flashcards/decks/<int:deck_id>/delete/",
-        flashcard_views.delete_flashcard_deck,
-        name="delete_flashcard_deck"
-    ),
-
-    # Update flashcard study progress
-    path(
-        "flashcards/cards/<int:card_id>/progress/",
-        flashcard_views.update_flashcard_progress,
-        name="update_flashcard_progress"
-    ),
-
-    # ========================================================
-    # FLASHCARDS
-    # ========================================================
-
     path(
         "flashcards/",
         flashcard_views.flashcards_page,
@@ -165,22 +112,83 @@ urlpatterns = [
         name="update_flashcard_progress"
     ),
 
-    path("quiz/generate/", quiz_views.generate_quiz_view, name="generate_quiz"),
-    
-    path("quiz/<int:quiz_id>/start/", quiz_views.start_quiz_attempt, name="start_quiz_attempt"),
+    # ========================================================
+    # PRACTICE & QUIZ
+    # ========================================================
+
     path(
-    "quiz/attempt/<int:attempt_id>/submit/",
-    quiz_views.submit_quiz_attempt,
-    name="submit_quiz_attempt"
+        "quiz/",
+        views.quiz_page,
+        name="quiz_page"
+    ),
+
+    path(
+        "quiz/generate/",
+        quiz_views.generate_quiz_view,
+        name="generate_quiz"
+    ),
+
+    path(
+        "quiz/<int:quiz_id>/start/",
+        quiz_views.start_quiz_attempt,
+        name="start_quiz_attempt"
+    ),
+
+    path(
+        "quiz/attempt/<int:attempt_id>/submit/",
+        quiz_views.submit_quiz_attempt,
+        name="submit_quiz_attempt"
+    ),
+
+    path(
+    "progress/data/",
+    progress_views.progress_data,
+    name="progress_data"
     ),
     path(
-    "quiz/<int:quiz_id>/start/",
-    quiz_views.start_quiz_attempt,
-    name="start_quiz_attempt"
+    "progress/",
+    progress_views.progress_page,
+    name="progress_page"
     ),
-    path(
-    "quiz/",
-    views.quiz_page,
-    name="quiz_page"
-    ),
+
+
+# ============================================================
+# HANDWRITTEN NOTES - PHASE 1
+# ============================================================
+
+path(
+    "handwritten/",
+    handwritten_views.handwritten_notes_page,
+    name="handwritten_notes_page"
+),
+
+path(
+    "handwritten/extract/",
+    handwritten_views.extract_handwritten_notes,
+    name="extract_handwritten_notes"
+),
+
+# ============================================================
+# HANDWRITTEN NOTES - PHASE 2 (RAG)
+# ============================================================
+
+path(
+    "handwritten/index/",
+    handwritten_rag_views.index_handwritten_note,
+    name="index_handwritten_note"
+),
+
+path(
+    "handwritten/notes/",
+    handwritten_rag_views.list_handwritten_notes,
+    name="list_handwritten_notes"
+),
+
+path(
+    "handwritten/ask/",
+    handwritten_rag_views.ask_handwritten_note,
+    name="ask_handwritten_note"
+),
+
+
 ]
