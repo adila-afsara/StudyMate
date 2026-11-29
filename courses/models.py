@@ -325,6 +325,15 @@ class QuizResponse(models.Model):
         null=True,
         blank=True
     )
+    # Marks awarded for this answer.
+    # Full marks = 1.0
+    # Partial marks = 0.5
+    # Incorrect or unanswered = 0.0
+    marks_awarded = models.DecimalField(
+        max_digits=4,
+        decimal_places=2,
+        default=0.00
+    )
 
     # Optional feedback for short-answer grading.
     feedback = models.TextField(
@@ -349,3 +358,26 @@ class QuizResponse(models.Model):
         )
        
 
+
+# ============================================================
+# HANDWRITTEN NOTES
+# ============================================================
+
+class HandwrittenNote(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='handwritten_notes',
+    )
+    title = models.CharField(max_length=255)
+    original_filename = models.CharField(max_length=255, blank=True)
+    corrected_text = models.TextField()
+    indexed = models.BooleanField(default=False)
+    chunk_count = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return self.title
