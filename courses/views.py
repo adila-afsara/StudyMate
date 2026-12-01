@@ -628,3 +628,11 @@ from django.shortcuts import render
 @login_required
 def quiz_page(request):
     return render(request, "StudyMate_quiz.html")
+
+# ============================================================
+# STUDYMATE DASHBOARD
+# ============================================================
+
+@login_required
+def dashboard_page(request):
+    return render(request, "StudyMate_dashboard.html")
