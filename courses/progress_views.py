@@ -1,6 +1,7 @@
 """StudyMate learning progress API.
 
-Read-only, authenticated progress summaries from real quiz and flashcard records.
+Read-only authenticated progress summaries from real quiz, flashcard,
+and learning-game records.
 Place this file at courses/progress_views.py.
 """
 
@@ -12,7 +13,14 @@ from django.http import JsonResponse
 from django.views.decorators.http import require_GET
 from django.shortcuts import render
 
-from .models import Course, Flashcard, FlashcardDeck, QuizAttempt, QuizResponse
+from .models import (
+    Course,
+    Flashcard,
+    FlashcardDeck,
+    QuizAttempt,
+    QuizResponse,
+    GameAttempt,
+)
 
 
 @login_required
@@ -83,7 +91,7 @@ def progress_data(request):
             "completed_at": attempt.completed_at.isoformat() if attempt.completed_at else None,
         })
 
-    # Per-course scores exclude in-progress or ungraded attempts.
+    # Per-course quiz scores exclude in-progress or ungraded attempts.
     course_scores = (
         completed_attempts.values(
             "quiz__material__course_id",
@@ -106,6 +114,55 @@ def progress_data(request):
         "best_score": round(float(item["best_score"]), 2),
     } for item in course_scores]
 
+    # Learning-game attempts are separate from quiz attempts.
+    # Do not mix matching-efficiency scores into quiz average scores.
+    game_attempts = GameAttempt.objects.filter(user=user).select_related("course")
+    game_stats = game_attempts.aggregate(
+        games_played=Count("id"),
+        average_game_score=Avg("score"),
+        best_game_score=Max("score"),
+        match_games_played=Count("id", filter=Q(game_type="match")),
+        truefalse_games_played=Count("id", filter=Q(game_type="truefalse")),
+        total_game_time_seconds=Sum("time_taken_seconds"),
+    )
+
+    game_history = []
+    for attempt in game_attempts.order_by("-created_at", "-id")[:50]:
+        game_history.append({
+            "attempt_id": attempt.id,
+            "game_type": attempt.game_type,
+            "game_title": attempt.get_game_type_display(),
+            "course_id": attempt.course_id,
+            "course_code": attempt.course.course_code if attempt.course else None,
+            "course_name": attempt.course.course_name if attempt.course else None,
+            "topic": attempt.topic,
+            "score": float(attempt.score),
+            "correct_answers": attempt.correct_answers,
+            "total_questions": attempt.total_questions,
+            "moves": attempt.moves,
+            "time_taken_seconds": attempt.time_taken_seconds,
+            "created_at": attempt.created_at.isoformat(),
+        })
+
+    game_course_scores = (
+        game_attempts.filter(course__isnull=False)
+        .values("course_id", "course__course_code", "course__course_name")
+        .annotate(
+            games_played=Count("id"),
+            average_score=Avg("score"),
+            best_score=Max("score"),
+        )
+        .order_by("course__course_code")
+    )
+    game_by_course = [{
+        "course_id": item["course_id"],
+        "course_code": item["course__course_code"],
+        "course_name": item["course__course_name"],
+        "games_played": item["games_played"],
+        "average_score": round(float(item["average_score"]), 2),
+        "best_score": round(float(item["best_score"]), 2),
+    } for item in game_course_scores]
+
     return JsonResponse({
         "summary": {
             "courses": Course.objects.filter(user=user).count(),
@@ -118,6 +175,12 @@ def progress_data(request):
             "flashcards_reviewed": card_stats["reviewed_cards"],
             "total_flashcard_reviews": card_stats["total_reviews"] or 0,
             "flashcard_mastery_percent": mastery_percent,
+            "games_played": game_stats["games_played"],
+            "average_game_score": round(float(game_stats["average_game_score"]), 2) if game_stats["average_game_score"] is not None else None,
+            "best_game_score": round(float(game_stats["best_game_score"]), 2) if game_stats["best_game_score"] is not None else None,
+            "match_games_played": game_stats["match_games_played"],
+            "truefalse_games_played": game_stats["truefalse_games_played"],
+            "total_game_time_seconds": game_stats["total_game_time_seconds"] or 0,
         },
         "answer_breakdown": {
             "fully_correct": response_stats["fully_correct"],
@@ -127,8 +190,11 @@ def progress_data(request):
         },
         "quiz_history": history,
         "by_course": by_course,
+        "game_history": game_history,
+        "game_by_course": game_by_course,
     })
+
+
 @login_required
 def progress_page(request):
     return render(request, "StudyMate_progress.html")
-
