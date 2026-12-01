@@ -6,6 +6,8 @@ from django.conf.urls.static import static
 
 from courses import views as course_views
 
+
+
 urlpatterns = [
     path("admin/", admin.site.urls),
 
@@ -26,6 +28,11 @@ urlpatterns = [
         "",
         course_views.landing_page,
         name="landing_page"
+    ),
+    path(
+    "dashboard/",
+    course_views.dashboard_page,
+    name="dashboard_page"
     ),
 ]
 
