@@ -1,10 +1,7 @@
+{% load static %}
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-    <title>Dashboard — StudyMate</title>
-      <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Dashboard — StudyMate</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <style>
 /* Styles are grouped by purpose; each declaration is on its own line. */
 :root {
@@ -836,41 +833,40 @@ main::after {
     right:12px
   }
 }
-</style></head>
-<body data-page="dashboard">
-  <aside>
-    <div class="sl">
-      <i>🎓</i>StudyMate</div>
-        <nav id="nav">
-          <button data-v="dash" >🏠 Dashboard</button>
-            <button data-v="courses">📚 My Courses</button>
-              <button data-v="ask">💬 Ask StudyMate</button>
-    <button data-v="cards">🃏 Flashcards</button>
-                <button data-v="quiz">📝 Practice &amp; Quiz</button>
-                  <button data-v="games">🎮 Games</button>
-    <button data-v="prog">📈 My Progress</button>
-                  </nav>
-                  <div class="su">
-                    <i>🧑‍🎓</i>
-                      <div>
-                        <b>Adila</b>
-                          <br/>
-                          <span style="color:var(--muted)">Junior, CSE</span>
-                          </div>
-                        </div>
-                      </aside>
-                      <main>
-                        <section id="v-dashboard">
-                          <div class="top">
-                            <div>
-                              <h1 id="hi">Hi Adila! Ready to learn? ✨</h1>
-                                <p>Small steps every day beat cramming.</p>
-                                </div>
-                                <span class="chip">🔥 5-day streak</span>
-                                </div>
-                                <div class="banner">
-                                  <div class="art">
-                                    <svg viewBox="0 0 120 120" role="img" aria-label="Cheering student" xmlns="http://www.w3.org/2000/svg">
+
+/* Django dashboard refinements to retain the existing StudyMate look. */
+.nav-link {display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:99px;font-size:13px;color:var(--muted);text-decoration:none;white-space:nowrap}
+.nav-link:hover,.nav-link.on{background:var(--pl);color:var(--pd)}
+aside {height:auto;min-height:66px;flex-wrap:wrap;gap:12px;padding-top:10px;padding-bottom:10px}
+aside nav {flex-wrap:wrap;gap:4px;min-width:0}
+.dash-notice {border:1px solid var(--bad);background:var(--badl);color:var(--bad);border-radius:12px;padding:14px;margin-bottom:18px}
+.dash-activity {display:grid;gap:10px}
+.activity-item {padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:13px}
+.activity-item:last-child{border-bottom:none}
+.status-inline {color:var(--muted);font-size:13px}
+@media(max-width:980px){.su{display:flex} aside{align-items:flex-start}aside nav{order:3;flex-basis:100%;overflow-x:auto;flex-wrap:nowrap}}
+@media(max-width:620px){.banner{flex-direction:column}.g2{grid-template-columns:1fr}}
+</style></head><body data-page="dashboard">
+<form id="logoutForm" method="post" action="{% url 'account_logout' %}" class="hide">{% csrf_token %}</form>
+<aside>
+<a class="sl" href="{% url 'dashboard_page' %}" style="text-decoration:none;color:inherit"><i>🎓</i>StudyMate</a>
+<nav aria-label="Primary navigation">
+<a class="nav-link on" aria-current="page" href="{% url 'dashboard_page' %}">🏠 Dashboard</a>
+<a class="nav-link" href="{% url 'courses_page' %}">📚 My Courses</a>
+<a class="nav-link" href="{% url 'chatbot_page' %}">💬 Ask StudyMate</a>
+<a class="nav-link" href="{% url 'youtube_recommendations_page' %}">▶ YouTube</a>
+<a class="nav-link" href="{% url 'flashcards_page' %}">🃏 Flashcards</a>
+<a class="nav-link" href="{% url 'quiz_page' %}">📝 Quiz</a>
+<a class="nav-link" href="{% url 'handwritten_notes_page' %}">✍️ Notes</a>
+<a class="nav-link" href="{% url 'games_page' %}">🎮 Games</a>
+<a class="nav-link" href="{% url 'progress_page' %}">📈 My Progress</a>
+</nav>
+<div class="su"><button class="ub" id="accountToggle" type="button" aria-expanded="false" aria-controls="accountMenu" aria-haspopup="true"><i>🧑‍🎓</i><span><b>{{ request.user.get_username|default:'Student' }}</b><br/><small>{{ request.user.email }}</small></span><b>▾</b></button>
+<div class="um hide" id="accountMenu" role="menu"><a href="{% url 'progress_page' %}" role="menuitem">📈 My Progress</a><button id="logoutBtn" type="button" role="menuitem">🚪 Log out</button></div></div>
+</aside>
+<main><section id="v-dashboard"><div class="top"><div><h1>Hi {{ request.user.first_name|default:request.user.get_username|default:'Student' }}! Ready to learn? ✨</h1><p>Small steps every day beat cramming.</p></div><span class="chip" id="streakBadge" title="Calculated from completed quiz and game activity">🔥 Checking streak…</span></div>
+<div id="dashError" class="dash-notice hide" role="alert"></div>
+<div class="banner"><div class="art"><svg viewBox="0 0 120 120" role="img" aria-label="Cheering student" xmlns="http://www.w3.org/2000/svg">
                                       <circle cx="14" cy="20" r="3" fill="#E5484D"/>
                                       <circle cx="100" cy="14" r="3" fill="#2E8B57"/>
                                       <circle cx="110" cy="62" r="2.5" fill="#F5B301"/>
@@ -898,516 +894,510 @@ main::after {
                                       <circle cx="49" cy="52" r="3" fill="#F4A5A5" opacity=".6"/>
                                       <circle cx="71" cy="52" r="3" fill="#F4A5A5" opacity=".6"/>
                                       <path d="M53 53 Q60 60 67 53" stroke="#2A1F4D" stroke-width="2" fill="none" stroke-linecap="round"/>
-                                    </svg>
-                                  </div>
-                                  <div style="flex:1">
-                                    <h2 id="bn-t">
-                                    </h2>
-                                    <p id="bn-m">
-                                    </p>
-                                  </div>
-                                  <a class="btn" href="StudyMate_progress.html">View Report →</a>
-                                  </div>
-                                  <div class="grid g4" id="stats">
-                                  </div>
-                                  <div class="card goal" style="margin-top:16px">
-                                    <div class="row">
-                                      <h3 id="gt">🎯 Semester goal: 10 quizzes</h3>
-                                        <b id="goalv">
-                                        </b>
-                                      </div>
-                                      <div class="bar">
-                                        <div id="goalb">
-                                        </div>
-                                      </div>
-                                      <p>🦉 <b>Mate says:</b>
-                                        <span id="goalm">
-                                        </span>
-                                      </p>
-                                    </div>
-                                    <div class="grid g2" style="margin-top:16px">
-                                      <div class="card">
-                                        <h3>🌈 How are you feeling today?</h3>
-                                          <div class="mood" id="mood">
-                                          </div>
-                                          <div class="mnote" id="mnote">Pick a mood and I'll suggest how to study today.</div>
-                                          </div>
-                                          <div class="quote">
-                                            <div style="font-size:22px">💬</div>
-                                              <q id="qt">
-                                              </q>
-                                              <small id="qa">
-                                              </small>
-                                              <br/>
-                                              <button class="btn ghost" id="qn" style="margin-top:12px">🔄 New quote</button>
-                                              </div>
-                                            </div>
-                                            <div class="card" style="margin-top:16px">
-                                              <h3>🔁 Your learning cycle</h3>
-                                                <div class="cycle">
-                                                  <span>📖 Learn</span>→<span>✍️ Practice</span>→<span class="now">📝 Test</span>→<span>🔍 Analyze</span>→<span>🚀 Improve</span>
-                                                  </div>
-                                                  <p style="font-size:13px;color:var(--muted);margin-top:10px" id="nextStep">
-                                                  </p>
-                                                  <button class="btn" style="margin-top:12px" data-go="quiz">Start a quick quiz</button>
-                                                  </div>
-                                                  <div class="grid g2" style="margin-top:16px">
-                                                    <div class="card">
-                                                      <h3>💪 Strong topics</h3>
-                                                        <div id="strong">
-                                                        </div>
-                                                      </div>
-                                                      <div class="card">
-                                                        <h3>🎯 Needs practice</h3>
-                                                          <div id="weak">
-                                                          </div>
-                                                        </div>
-                                                      </div>
-                                                    </section>
-                                                  </main>
+                                    </svg></div><div style="flex:1"><h2 id="bn-t">Your learning dashboard</h2><p id="bn-m">Loading your real progress…</p></div><a class="btn" href="{% url 'progress_page' %}">View Report →</a></div>
+<div class="grid g4" id="stats"><div class="card stat"><span>Loading your learning data…</span></div></div>
+<div class="card goal" style="margin-top:16px"><div class="row"><h3 id="gt">🎯 Personal quiz goal: 10 completed quizzes</h3><b id="goalv">—</b></div><div class="bar"><div id="goalb" style="width:0%"></div></div><p>🦉 <b>Mate says:</b> <span id="goalm">Loading your quiz progress…</span></p><p style="font-size:12px;margin-top:8px">Personal target for this browser: <label for="goalInput" style="display:inline">Quizzes</label> <input id="goalInput" type="number" min="1" max="999" value="10" style="width:80px;padding:5px 8px;display:inline"/> <button type="button" class="btn ghost" id="saveGoal" style="padding:6px 10px">Save target</button></p></div>
+<div class="grid g2" style="margin-top:16px"><div class="card"><h3>🌈 How are you feeling today?</h3><div class="mood" id="mood"></div><div class="mnote" id="mnote">Pick a mood and I'll suggest how to study today.</div></div>
+<div class="quote"><div style="font-size:22px">💬</div><q id="qt"></q><small id="qa"></small><br/><button type="button" class="btn ghost" id="qn" style="margin-top:12px">🔄 New quote</button></div></div>
+<div class="card" style="margin-top:16px"><h3>🔁 Your learning cycle</h3><div class="cycle"><span>📖 Learn</span>→<span>✍️ Practice</span>→<span class="now">📝 Test</span>→<span>🔍 Analyze</span>→<span>🚀 Improve</span></div><p style="font-size:13px;color:var(--muted);margin-top:10px" id="nextStep">Loading your next step…</p><a class="btn" style="margin-top:12px;text-decoration:none" href="{% url 'quiz_page' %}">Start a quick quiz</a></div>
+<div class="grid g2" style="margin-top:16px"><div class="card"><h3>💪 Strongest courses by quiz score</h3><div id="strong"><p class="empty">Loading…</p></div></div><div class="card"><h3>🎯 Courses to practise</h3><div id="weak"><p class="empty">Loading…</p></div></div></div>
+<div class="grid g2" style="margin-top:16px"><div class="card"><h3>📚 Continue learning</h3><div id="recentCourses"><p class="empty">Loading courses…</p></div><a href="{% url 'courses_page' %}" class="btn ghost" style="margin-top:12px;text-decoration:none">Open My Courses</a></div><div class="card"><h3>🕘 Recent learning activity</h3><div id="recentActivity" class="dash-activity"><p class="empty">Loading activity…</p></div></div></div>
+</section></main>
 <script>
-const PAGE=( {
-    dashboard: 'dash',chatbot: 'ask',progress: 'prog'
-}
-)[document.body.dataset.page]||document.body.dataset.page;
-const NOOP=new Proxy( {
-    classList: {
-        add() {
-        }
-        ,remove() {
-        }
-        ,toggle() {
-        }
-    }
-    ,children:[],style: {
-    }
-}
-, {
-    set:()=>true,get:(t,k)=>k in t?t[k]:()=> {
-    }
-}
-);
-const $=s=>document.querySelector(s)||NOOP,$$=s=>[...document.querySelectorAll(s)];
-const KEY= 'studymate_state';
-const S0= {
-    courses:[ {
-        code: 'CSE 4101',name: 'Software Testing',files:[ {
-            n: 'Lecture3_Coverage.pdf',c:42
-        }
-        , {
-            n: 'Week5_Integration.pptx',c:28
-        }
-        ]
-    }
-    , {
-        code: 'CSE 3205',name: 'Database Systems',files:[]
-    }
-    ],
-    topics: {
-        'Branch Coverage':45, 'Unit Testing':72, 'Integration Testing':88
-    }
-    ,hist:[ {
-        t: 'Integration Testing',s:88,d: 'Mon'
-    }
-    , {
-        t: 'Branch Coverage',s:45,d: 'Sat'
-    }
-    ],mood:null
-}
-;
-const Q=[[ "Software Testing quotes", "x"]];
-const quotes=[[ "Small progress each day adds up to big results.", "Study tip"],[ "It always seems impossible until it is done.", "Nelson Mandela"],[ "You don't have to be great to start, but you have to start to be great.", "Zig Ziglar"],[ "The expert in anything was once a beginner.", "Helen Hayes"],[ "Mistakes are proof that you are trying.", "Unknown"]];
-let S;
-try {
-    S=JSON.parse(localStorage.getItem(KEY))
-} catch(e) {
-}
-S=S||S0;
-// Save the current StudyMate state in the browser storage.
-function save() {
-    try {
-        localStorage.setItem(KEY,JSON.stringify(S))
-    } catch(e) {
-    }
-}
-S.set=S.set|| {
-    name: 'Adila',email: 'adila@email.com',prog: 'Junior, CSE',mode: 'Simple',goal:10,rem: 'Off',theme: 'system'
-}
-;
-// Apply the selected appearance theme.
-function theme() {
-    const t=S.set.theme;
-    if(t=== 'system')document.documentElement.removeAttribute( 'data-theme');
-    else document.documentElement.setAttribute( 'data-theme',t)
-}
-theme();
-const first=()=>S.set.name.split( ' ')[0];
-let qi=0;
-const moods=[[ "😄", "Amazing", "Great energy! Try a Hard quiz and beat your best score."],[ "😊", "Good", "Nice. Review one topic, then take a short Medium quiz."],[ "😐", "Okay", "Start easy: ask for a Simple explanation, then 3 easy questions."],[ "😔", "Tired", "Go gentle. Skim a summary for 10 minutes, then rest. That counts!"],[ "😤", "Stressed", "Breathe. Pick just one weak topic and do 3 easy questions. One step only."]];
-const MAP = {
-    dash: 'StudyMate_dashboard.html',
-    courses: 'StudyMate_courses.html',
-    ask: 'StudyMate_chatbot.html',
-    cards: 'StudyMate_flashcards.html',
-    quiz: 'StudyMate_quiz.html',
-    prog: 'StudyMate_progress.html'
-}
-;
-// Navigate to the requested StudyMate page.
-function show(v) {
-    location.href=MAP[v]
-}
-$$( '#nav button').forEach(b=>b.classList.toggle( 'on',b.dataset.v===PAGE));
-$( '#nav').onclick=e=> {
-    const b=e.target.closest( 'button');
-    if(b)show(b.dataset.v)
-}
-;
-$$( '[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
-$( '#go').onclick=()=> {
-    location.href=MAP.dash
-}
-;
-// Build the HTML for a labeled progress bar.
-function bar(n,p) {
-    return `<div class="row"><span>${n}</span><b>${p}%</b></div><div class="bar"><div class="${p<60?'lo':p>=80?'hi':''}" style="width:${p}%"></div></div>`
-}
-// Render dashboard statistics, recommendations, and motivation.
-function dash() {
-    const ts=Object.entries(S.topics),avg=Math.round(S.hist.reduce((a,h)=>a+h.s,0)/S.hist.length),m=S.courses.reduce((a,c)=>a+c.files.length,0);
-    $( '#stats').innerHTML=[[ '📝',S.hist.length, 'Quizzes taken'],[ '⭐',avg+ '%', 'Average score'],[ '📚',S.courses.length, 'Courses'],[ '📄',m, 'Materials uploaded']].map(x=> `<div class="card stat"><span>${x[0]} ${x[2]}</span><b>${x[1]}</b></div>`).join( '');
-    const g=Math.min(S.hist.length,S.set.goal);
-    $( '#gt').textContent= '🎯 Semester goal: '+S.set.goal+ ' quizzes';
-    $( '#hi').textContent= 'Hi '+first()+ '! Ready to learn? ✨';
-    $( '#goalv').textContent=g+ ' / '+S.set.goal;
-    $( '#goalb').style.width=g/S.set.goal*100+ '%';
-    $( '#goalm').textContent=g>=S.set.goal? 'Goal reached! Time to set a new one. 🎉':(S.set.goal-g)+ ' more quiz'+(S.set.goal-g>1? 'zes': '')+ ' to reach your goal. You can do it!';
-    const lo=ts.filter(t=>t[1]<60),hi=ts.filter(t=>t[1]>=80);
-    const n=S.hist.length,wk=[...ts].sort((a,b)=>a[1]-b[1])[0];
-    $( '#bn-t').textContent=avg>=80? "You're doing amazing! Keep it up! 🎉":avg>=60? "Great progress! Keep going! 💪": "Every quiz makes you stronger! 🌱";
-    $( '#bn-m').textContent= `You've completed ${n} quiz${n>1?'zes':''} with an average of ${avg}%. Your progress report is ready${wk[1]<60?' — next, give '+wk[0]+' a little extra practice.':'!'}`;
-    $( '#strong').innerHTML=hi.map(t=>bar(t[0],t[1])).join( '')|| '<p class="empty">Take a quiz to find your strengths.</p>';
-    $( '#weak').innerHTML=lo.map(t=>bar(t[0],t[1])).join( '')|| '<p class="empty">Nothing urgent. Keep it up! 🎉</p>';
-    const w=ts.sort((a,b)=>a[1]-b[1])[0];
-    $( '#nextStep').textContent= `Next step: review ${w[0]} (${w[1]}%), then take a short quiz on it.`;
-    $( '#qt').textContent= '“'+quotes[qi][0]+ '”';
-    $( '#qa').textContent= '— '+quotes[qi][1];
-}
-$( '#qn').onclick=()=> {
-    qi=(qi+1)%quotes.length;
-    dash()
-}
-;
-$( '#mood').innerHTML=moods.map((m,i)=> `<button title="${m[1]}" aria-label="${m[1]}" data-i="${i}">${m[0]}</button>`).join( '');
-$( '#mood').onclick=e=> {
-    const b=e.target.closest( 'button');
-    if(!b)return;
-    $$( '#mood button').forEach(x=>x.classList.toggle( 'on',x===b));
-    const m=moods[b.dataset.i];
-    $( '#mnote').innerHTML= `<b>Today's mood: ${m[1]} ${m[0]}</b><br/>${m[2]}`
-}
-;
-// Render the saved courses and their uploaded materials.
-function rCourses() {
-    save();
-    $( '#clist').innerHTML=S.courses.map((c,i)=> `<div class="card"><div class="row"><h3>${c.code}</h3><span class="tag">${c.files.length} files</span></div><p style="font-size:14px;margin-bottom:6px">${c.name}</p>
- ${c.files.map(f=>`<div class= "file"><span>$ {
-        /pdf$/i.test(f.n)? '📕': '📙'
-    }
-    $ {
-        f.n
-    }
-    </span><span class= "tag ${f.c?'ok':''}">$ {
-        f.c? '✅ Ready · '+f.c+ ' chunks': '⏳ Processing…'
-    }
-    </span></div> `).join('')||'<p class="empty">No materials yet. Upload your first file below 👇</p>'}
- <label class="drop">📤 Upload PDF, PPT or PPTX<input type="file" multiple accept=".pdf,.ppt,.pptx" data-i="${i}"/></label></div>`).join( '')
-}
-$( '#clist').onchange=e=> {
-    const i=e.target.dataset.i;
-    if(i==null)return;
-    [...e.target.files].forEach(f=> {
-        const o= {
-            n:f.name,c:0
-        }
-        ;S.courses[i].files.push(o);setTimeout(()=> {
-            o.c=15+Math.floor(Math.random()*40);rCourses()
-        }
-        ,1400)
-    }
-    );
-    rCourses()
-}
-;
-$( '#addc').onclick=()=> {
-    const c=$( '#cc').value.trim(),n=$( '#cn').value.trim();
-    if(!c||!n) {
-        $( '#cn').focus();
-        return
-    }
-    S.courses.push( {
-        code:c,name:n,files:[]
-    }
-    );
-    $( '#cc').value=$( '#cn').value= '';
-    rCourses()
-}
-;
-// Fill the chatbot and quiz dropdowns with available courses.
-function rSel() {
-    const o=S.courses.map(c=> `<option>${c.code} — ${c.name}</option>`).join( '');
-    $( '#askc').innerHTML=o;
-    $( '#qc').innerHTML=o;
-    if(!$( '#msgs').children.length)add( 'b', 'Hi '+first()+ '! 👋 Ask me anything about your course. I only answer from your uploaded materials and I will show where each answer comes from.')
-}
-let mode=S.set.mode|| 'Simple';
-$$( '#modes button').forEach(b=>b.classList.toggle( 'on',b.dataset.m===mode));
-$( '#modes').onclick=e=> {
-    const b=e.target.closest( 'button');
-    if(!b)return;
-    mode=b.dataset.m;
-    $$( '#modes button').forEach(x=>x.classList.toggle( 'on',x===b))
-}
-;
-// Create and display a chat message.
-function add(w,h) {
-    const d=document.createElement( 'div');
-    d.className= 'm '+w;
-    d.innerHTML=h;
-    $( '#msgs').append(d);
-    d.scrollIntoView( {
-        block: 'end'
-    }
-    );
-    return d
-}
-const ans= {
-    Simple: 'Branch coverage checks that every decision in your code (like an if) has been taken both ways, true and false, at least once.',Normal: 'Branch coverage measures the percentage of branches (true/false outcomes of each decision) executed by your tests. 100% means every branch ran at least once.',Example: 'For <code>if (x&gt;0)</code>, one test with x=5 covers the true branch. You also need x=-1 to cover the false branch. Both together give 100% branch coverage.',Exam: '<b>Definition:</b> % of decision outcomes exercised by tests. <b>Formula:</b> branches executed ÷ total branches × 100. <b>Note:</b> it subsumes statement coverage.'
-}
-;
-// Handle the student question and display a demo response.
-function ask() {
-    const q=$( '#q').value.trim();
-    if(!q)return;
-    add( 'u',q.replace(/</g, '&lt;'));
-    $( '#q').value= '';
-    const t=add( 'b', '🔎 Searching your materials…');
-    setTimeout(()=> {
-        t.innerHTML=/branch|coverage|test/i.test(q)? `${ans[mode]}<br/><span class="src">📄 Lecture3_Coverage.pdf · p.12</span><span class="src">📙 Week5_Integration.pptx · slide 7</span>`: `I couldn't find that in your materials. Try uploading the related slides, or rephrase using a term from your lecture. 📎`
-    }
-    ,900)
-}
-$( '#sendb').onclick=ask;
-$( '#q').onkeydown=e=> {
-    if(e.key=== 'Enter')ask()
-}
-;
-const BANK=[ {
-    t: 'Branch Coverage',q: 'What does 100% branch coverage guarantee?',o:[ 'Every line ran', 'Every decision was true and false at least once', 'No bugs remain', 'All paths were run'],a:1,src: 'Lecture3_Coverage.pdf · p.12'
-}
-,
-{
-    t: 'Unit Testing',q: 'A unit test should mainly test…',o:[ 'The whole system', 'One small piece in isolation', 'Only the database', 'The user interface'],a:1,src: 'Lecture2_Unit.pdf · p.5'
-}
-,
-{
-    t: 'Integration Testing',q: 'Integration testing mainly finds problems in…',o:[ 'Typos', 'Interactions between modules', 'Colour choices', 'Variable names'],a:1,src: 'Week5_Integration.pptx · slide 7'
-}
-,
-{
-    t: 'Branch Coverage',q: 'For one if-else, the minimum tests for full branch coverage is…',o:[ '1', '2', '3', '4'],a:1,src: 'Lecture3_Coverage.pdf · p.14'
-}
-,
-{
-    t: 'Unit Testing',q: 'Which is a good unit-test habit?',o:[ 'Depend on test order', 'Keep tests independent', 'Use production data', 'Skip assertions'],a:1,src: 'Lecture2_Unit.pdf · p.9'
-}
-];
-let run;
-$( '#qgo').onclick=()=> {
-    const tp=$( '#qtp').value,n=+$( '#qn2').value;
-    let l=BANK.filter(b=>tp=== 'All topics'||b.t===tp);
-    if(!l.length)l=BANK;
-    run= {
-        l:l.slice(0,n),i:0,a:[]
-    }
-    ;
-    $( '#qsetup').classList.add( 'hide');
-    $( '#qres').classList.add( 'hide');
-    rq()
-}
-;
-// Render the current quiz question and its answer choices.
-function rq() {
-    const c=$( '#qrun'),x=run.l[run.i];
-    c.classList.remove( 'hide');
-    c.innerHTML= `<div class="tb"><span class="tag">${x.t}</span><span class="tag">Question ${run.i+1} of ${run.l.length}</span></div><div class="bar"><div style="width:${run.i/run.l.length*100}%"></div></div><h3>${x.q}</h3>${x.o.map((o,i)=>`<button class= "opt" data-i= "${i}">$ {
-        'ABCD'[i]
-    }
-    . $ {
-        o
-    }
-    </button> `).join('')}`
-}
-$( '#qrun').onclick=e=> {
-    const b=e.target.closest( '.opt');
-    if(!b)return;
-    run.a.push(+b.dataset.i);
-    b.classList.add( 'sel');
-    setTimeout(()=> {
-        run.i++;run.i<run.l.length?rq():fin()
-    }
-    ,350)
-}
-;
-// Calculate the quiz score and update progress history.
-function fin() {
-    setTimeout(save,0);
-    $( '#qrun').classList.add( 'hide');
-    const r=run.l.map((x,i)=>( {
-        x,ok:run.a[i]===x.a,pick:run.a[i]
-    }
-    )),sc=Math.round(r.filter(z=>z.ok).length/r.length*100);
-    const tp=$( '#qtp').value;
-    S.hist.unshift( {
-        t:tp,s:sc,d: 'Today'
-    }
-    );
-    r.forEach(z=> {
-        S.topics[z.x.t]=Math.round((S.topics[z.x.t]+(z.ok?100:0))/2)
-    }
-    );
-    $( '#qres').classList.remove( 'hide');
-    $( '#qres').innerHTML= `<div class="card"><h3>${sc>=80?'🎉 Excellent work!':sc>=50?'👍 Good effort!':'🌱 Good start, let’s improve'}</h3><div class="stat"><b>${sc}%</b><span>${r.filter(z=>z.ok).length} of ${r.length} correct</span></div>
- ${r.filter(z=>!z.ok).map(z=>`<div class= "rev"><b>$ {
-        z.x.q
-    }
-    </b><br/>Your answer: $ {
-        z.x.o[z.pick]
-    }
-    <br/>Correct: $ {
-        z.x.o[z.x.a]
-    }
-    <br/><span class= "src">📄 $ {
-        z.x.src
-    }
-    </span></div> `).join('')||'<p class="empty">No mistakes. Amazing! 🌟</p>'}
- <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn" id="again">🔁 Practice similar questions</button><button class="btn ghost" data-go="prog" id="seep">📈 See my progress</button></div></div>`;
-    $( '#again').onclick=()=> {
-        $( '#qres').classList.add( 'hide');
-        $( '#qsetup').classList.remove( 'hide')
-    }
-    ;
-    $( '#seep').onclick=()=>show( 'prog')
-}
-// Render topic accuracy, the study plan, and recent quiz history.
-function prog() {
-    const ts=Object.entries(S.topics).sort((a,b)=>a[1]-b[1]);
-    $( '#tacc').innerHTML=ts.map(t=>bar(t[0],t[1])).join( '');
-    const w=ts[0];
-    $( '#plan').innerHTML=w[1]<60? `<p style="font-size:14px;margin-bottom:10px"><b>${w[0]}</b> needs the most work (${w[1]}%).</p><ol style="padding-left:18px;font-size:14px;display:grid;gap:6px"><li>📖 Review the ${w[0]} slides</li><li>✍️ Solve 3 easy questions</li><li>📝 Attempt a medium quiz</li><li>🔍 Review your mistakes</li><li>🔁 Retry the quiz</li></ol><button class="btn" style="margin-top:14px" data-go="quiz" id="pp">Practice ${w[0]}</button>`: '<p style="font-size:14px">All topics are looking strong. Try a Hard quiz to stretch yourself! 🚀</p>';
-    const p=$( '#pp');
-    if(p)p.onclick=()=> {
-        S.pick=w[0];
-        save();
-        show( 'quiz')
-    }
-    ;
-    $( '#hist').innerHTML=S.hist.map(h=> `<div class="file"><span>📝 ${h.t} <span style="color:var(--muted)">· ${h.d}</span></span><span class="tag ${h.s>=70?'ok':h.s<50?'bad':''}">${h.s}%</span></div>`).join( '')
-}
-const esc=t=>String(t).replace(/[&<>]/g,c=>( {
-    '&': '&amp;', '<': '&lt;', '>': '&gt;'
-}
-[c]));
-const su=document.querySelector( '.su');
-if(su) {
-    su.innerHTML= `<button class="ub" aria-haspopup="true" aria-expanded="false"><i>🧑‍🎓</i><span>${esc(S.set.name)}<br/><small>${esc(S.set.prog)}</small></span><b>▾</b></button>
- <div class="um hide" role="menu"><a href="StudyMate_settings.html">⚙️ Settings</a><a href="StudyMate_progress.html">📈 My progress</a><button id="lo">🚪 Log out</button></div>`;
-    const ub=su.querySelector( '.ub'),um=su.querySelector( '.um');
-    const tog=o=> {
-        um.classList.toggle( 'hide',!o);
-        ub.setAttribute( 'aria-expanded',o)
-    }
-    ;
-    ub.onclick=e=> {
-        e.stopPropagation();
-        tog(um.classList.contains( 'hide'))
-    }
-    ;
-    document.addEventListener( 'click',e=> {
-        if(!um.contains(e.target))tog(false)
-    }
-    );
-    document.addEventListener( 'keydown',e=> {
-        if(e.key=== 'Escape')tog(false)
-    }
-    );
-    su.querySelector( '#lo').onclick=()=> {
-        location.href= 'StudyMate_login.html'
-    }
-}
-// Load and handle the settings form and its actions.
-function settings() {
-    const s=S.set;
-    $( '#sn').value=s.name;
-    $( '#se').value=s.email;
-    $( '#sp').value=s.prog;
-    $( '#sm').value=s.mode;
-    $( '#sg').value=s.goal;
-    $( '#sr').value=s.rem|| 'Off';
-    const mk=()=>$$( '#th button').forEach(b=>b.classList.toggle( 'on',b.dataset.t===s.theme));
-    mk();
-    $( '#th').onclick=e=> {
-        const b=e.target.closest( 'button');
-        if(!b)return;
-        s.theme=b.dataset.t;
-        theme();
-        save();
-        mk()
-    }
-    ;
-    $( '#sv').onclick=()=> {
-        Object.assign(s, {
-            name:$( '#sn').value.trim()|| 'Student',email:$( '#se').value.trim(),prog:$( '#sp').value.trim(),mode:$( '#sm').value,goal:+$( '#sg').value,rem:$( '#sr').value
-        }
-        );
-        save();
-        $( '#sm2').classList.remove( 'hide');
-        setTimeout(()=>location.reload(),700)
-    }
-    ;
-    $( '#rst').onclick=()=> {
-        if(confirm( 'Reset all demo data (courses, quizzes and settings)?')) {
-            try {
-                localStorage.removeItem(KEY)
-            } catch(e) {
-            }
-            location.reload()
-        }
-    }
-    ;
-    $( '#lo2').onclick=()=> {
-        location.href= 'StudyMate_login.html'
-    }
-}
-const PG=PAGE;
-( {
-    dash,courses:rCourses,ask:rSel,quiz:()=> {
-        rSel();if(S.pick) {
-            $( '#qtp').value=S.pick
-        }
-    }
-    ,prog,settings
-}
-[PG]||(()=> {
-}
-))();
+"use strict";
 
-// Games navigation: open the separate Games page when a Games button is clicked.
-document.querySelectorAll('button[data-v="games"]').forEach((button) => {
-    button.addEventListener('click', () => {
-        window.location.href = 'StudyMate_games.html';
-    });
+// ============================================================
+// 1. DOM and formatting helpers
+// ============================================================
+const $ = (id) => document.getElementById(id);
+
+function formatScore(value) {
+    if (value === null || value === undefined) {
+        return "—";
+    }
+
+    return `${Number(value).toFixed(1).replace(/\.0$/, "")}%`;
+}
+
+function addElement(parent, tag, text, className) {
+    const element = document.createElement(tag);
+
+    if (text !== undefined) {
+        element.textContent = String(text ?? "");
+    }
+
+    if (className) {
+        element.className = className;
+    }
+
+    parent.appendChild(element);
+    return element;
+}
+
+function toNumber(value) {
+    return Number(value) || 0;
+}
+
+function clampPercentage(value) {
+    return Math.max(0, Math.min(100, toNumber(value)));
+}
+
+
+// ============================================================
+// 2. Personal quiz goal (saved only in the user's browser)
+// ============================================================
+const GOAL_STORAGE_KEY = "studymate_dashboard_quiz_goal";
+let latestProgress = null;
+
+function getQuizGoal() {
+    try {
+        const goal = Number(localStorage.getItem(GOAL_STORAGE_KEY));
+
+        if (Number.isInteger(goal) && goal >= 1 && goal <= 999) {
+            return goal;
+        }
+    } catch (error) {
+        // Browser storage may be disabled; use the default goal.
+    }
+
+    return 10;
+}
+
+function updateQuizGoal() {
+    if (!latestProgress) {
+        return;
+    }
+
+    const goal = getQuizGoal();
+    const completed = toNumber(latestProgress.summary.quizzes_completed);
+    const remaining = Math.max(0, goal - completed);
+
+    $("goalInput").value = goal;
+    $("gt").textContent = `🎯 Personal quiz goal: ${goal} completed quizzes`;
+    $("goalv").textContent = `${Math.min(completed, goal)} / ${goal}`;
+    $("goalb").style.width = `${Math.min(100, (completed / goal) * 100)}%`;
+
+    $("goalm").textContent = completed >= goal
+        ? "Goal reached! Set a new personal target when you're ready."
+        : `${remaining} more completed quiz${remaining === 1 ? "" : "zes"} to reach your personal target.`;
+}
+
+$("saveGoal").addEventListener("click", () => {
+    const input = $("goalInput");
+    const goal = Number(input.value);
+
+    if (!Number.isInteger(goal) || goal < 1 || goal > 999) {
+        input.setCustomValidity("Enter a number from 1 to 999.");
+        input.reportValidity();
+        return;
+    }
+
+    input.setCustomValidity("");
+
+    try {
+        localStorage.setItem(GOAL_STORAGE_KEY, String(goal));
+    } catch (error) {
+        // The goal remains browser-local; no backend changes required.
+    }
+
+    updateQuizGoal();
 });
-</script>
-</body>
-</html>
+
+
+// ============================================================
+// 3. Motivational quotes and study mood selector
+// ============================================================
+const quotes = [
+    ["Small progress each day adds up to big results.", "Study tip"],
+    ["The secret of getting ahead is getting started.", "Study tip"],
+    ["Review what you have learned, then practise it.", "Study tip"],
+];
+
+let quoteIndex = 0;
+
+function showQuote() {
+    const [quote, attribution] = quotes[quoteIndex];
+    $("qt").textContent = quote;
+    $("qa").textContent = ` — ${attribution}`;
+}
+
+$("qn").addEventListener("click", () => {
+    quoteIndex = (quoteIndex + 1) % quotes.length;
+    showQuote();
+});
+
+showQuote();
+
+const moods = [
+    ["😄", "Amazing", "Try a challenging quiz or game."],
+    ["😊", "Good", "Review a lecture, then practise a few questions."],
+    ["😐", "Okay", "Start with a short flashcard review."],
+    ["😔", "Tired", "Try a gentle recap before taking a break."],
+    ["😤", "Stressed", "Pick one small study task and work through it."],
+];
+
+for (const [emoji, label, advice] of moods) {
+    const button = addElement($("mood"), "button", emoji);
+    button.type = "button";
+    button.title = label;
+    button.setAttribute("aria-label", label);
+
+    button.addEventListener("click", () => {
+        $("mnote").textContent = `Today's mood: ${label} ${emoji}. ${advice}`;
+
+        for (const otherButton of $("mood").querySelectorAll("button")) {
+            otherButton.classList.toggle("on", otherButton === button);
+        }
+    });
+}
+
+
+// ============================================================
+// 4. Account menu and Django Allauth logout
+// ============================================================
+const accountMenu = $("accountMenu");
+const accountToggle = $("accountToggle");
+
+function setAccountMenuOpen(isOpen) {
+    accountMenu.classList.toggle("hide", !isOpen);
+    accountToggle.setAttribute("aria-expanded", String(isOpen));
+}
+
+accountToggle.addEventListener("click", (event) => {
+    event.stopPropagation();
+    setAccountMenuOpen(accountMenu.classList.contains("hide"));
+});
+
+document.addEventListener("click", (event) => {
+    if (!accountMenu.contains(event.target) && !accountToggle.contains(event.target)) {
+        setAccountMenuOpen(false);
+    }
+});
+
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+        setAccountMenuOpen(false);
+    }
+});
+
+$("logoutBtn").addEventListener("click", () => {
+    $("logoutForm").requestSubmit();
+});
+
+
+// ============================================================
+// 5. Read authenticated StudyMate API data
+// ============================================================
+async function fetchJSON(url) {
+    const response = await fetch(url, {
+        credentials: "same-origin",
+        headers: { Accept: "application/json" },
+    });
+
+    if (response.redirected || response.status === 401 || response.status === 403) {
+        throw new Error("Please sign in to StudyMate and refresh.");
+    }
+
+    if (!response.ok) {
+        throw new Error(`Failed to load dashboard data (HTTP ${response.status}).`);
+    }
+
+    return response.json();
+}
+
+
+// ============================================================
+// 6. Dashboard stat cards and course-average progress bars
+// ============================================================
+function renderStatCard(label, value, description) {
+    const card = addElement($("stats"), "div", undefined, "card stat");
+    addElement(card, "span", label);
+    addElement(card, "b", value);
+    addElement(card, "span", description);
+}
+
+function renderCourseBars(elementId, courses, emptyMessage) {
+    const container = $(elementId);
+    container.replaceChildren();
+
+    if (courses.length === 0) {
+        addElement(container, "p", emptyMessage, "empty");
+        return;
+    }
+
+    for (const course of courses) {
+        const courseName = `${course.course_code || "Course"} — ${course.course_name || ""}`;
+        const header = addElement(container, "div", undefined, "row");
+
+        addElement(header, "span", courseName);
+        addElement(header, "b", formatScore(course.average_score));
+
+        const track = addElement(container, "div", undefined, "bar");
+        const fill = addElement(track, "div");
+        fill.style.width = `${clampPercentage(course.average_score)}%`;
+    }
+}
+
+
+// ============================================================
+// 7. Study streak based on recorded quiz and game activity
+// ============================================================
+function getDhakaDay(timestamp) {
+    if (!timestamp) return null;
+
+    const date = new Date(timestamp);
+    if (Number.isNaN(date.getTime())) return null;
+
+    // Use the same calendar day for a student in Bangladesh,
+    // regardless of their computer's time-zone setting.
+    const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Dhaka",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+    }).formatToParts(date);
+
+    const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    return Math.floor(Date.UTC(
+        Number(values.year),
+        Number(values.month) - 1,
+        Number(values.day)
+    ) / 86400000);
+}
+
+function renderStudyStreak(progress) {
+    // Only completed quizzes and saved game attempts count as study activity.
+    // The progress endpoint exposes recent history, not necessarily all history.
+    const days = new Set();
+
+    for (const quiz of progress.quiz_history || []) {
+        const day = getDhakaDay(quiz.completed_at);
+        if (day !== null) days.add(day);
+    }
+
+    for (const game of progress.game_history || []) {
+        const day = getDhakaDay(game.created_at);
+        if (day !== null) days.add(day);
+    }
+
+    const today = getDhakaDay(new Date().toISOString());
+    let day = days.has(today) ? today : today - 1;
+    let streak = 0;
+
+    while (days.has(day)) {
+        streak++;
+        day--;
+    }
+
+    const badge = $("streakBadge");
+    badge.textContent = streak > 0
+        ? `🔥 ${streak}-day study streak`
+        : "🔥 Start your study streak";
+    badge.title =
+        "Consecutive days with a completed quiz or game (Bangladesh time). " +
+        "Based on the recent activity returned by My Progress.";
+}
+
+
+// ============================================================
+// 8. Recent quiz and game activity
+// ============================================================
+function renderRecentActivity(progress) {
+    const activities = [];
+
+    for (const quiz of (progress.quiz_history || []).slice(0, 10)) {
+        activities.push({
+            category: "📝 Quiz",
+            title: quiz.quiz_title || "Quiz",
+            score: quiz.score,
+            date: quiz.completed_at,
+        });
+    }
+
+    for (const game of (progress.game_history || []).slice(0, 10)) {
+        activities.push({
+            category: "🎮 Game",
+            title: game.game_title || game.game_type || "Game",
+            score: game.score,
+            date: game.created_at,
+        });
+    }
+
+    activities.sort((first, second) => {
+        return Date.parse(second.date || 0) - Date.parse(first.date || 0);
+    });
+
+    const container = $("recentActivity");
+    container.replaceChildren();
+
+    if (activities.length === 0) {
+        addElement(container, "p", "No recent quiz or game attempts yet.", "empty");
+        return;
+    }
+
+    for (const activity of activities.slice(0, 6)) {
+        const row = addElement(container, "div", undefined, "activity-item");
+        const detail = addElement(row, "div");
+
+        addElement(detail, "strong", `${activity.category}: ${activity.title}`);
+
+        const playedAt = activity.date ? new Date(activity.date) : null;
+        const dateLabel = playedAt && !Number.isNaN(playedAt.getTime())
+            ? playedAt.toLocaleString()
+            : "";
+
+        addElement(detail, "div", dateLabel, "status-inline");
+        addElement(row, "span", formatScore(activity.score), "tag");
+    }
+}
+
+
+// ============================================================
+// 9. Progress API: summary, learning advice, course performance
+// ============================================================
+function renderProgress(progress) {
+    latestProgress = progress;
+    const summary = progress.summary || {};
+    const completedQuizzes = toNumber(summary.quizzes_completed);
+
+    // Statistics are calculated on the server, not from demo data.
+    $("stats").replaceChildren();
+    renderStatCard(
+        "📝 Quizzes completed",
+        summary.quizzes_completed ?? 0,
+        `Average: ${formatScore(summary.average_quiz_score)}`
+    );
+    renderStatCard("🏆 Best quiz score", formatScore(summary.best_quiz_score), "Graded attempts");
+    renderStatCard("📚 Courses", summary.courses ?? 0, "Your course library");
+    renderStatCard("📄 Materials indexed", "—", "Loading course materials…");
+    renderStatCard(
+        "🃏 Flashcards mastered",
+        `${summary.flashcards_mastered ?? 0}/${summary.total_flashcards ?? 0}`,
+        "Cards marked as known"
+    );
+
+    updateQuizGoal();
+
+    $("bn-t").textContent = completedQuizzes
+        ? "Your learning is adding up! 💪"
+        : "Your learning journey starts here! 🌱";
+
+    $("bn-m").textContent =
+        `${completedQuizzes} completed quizzes · ` +
+        `${summary.games_played ?? 0} games played · ` +
+        `${summary.flashcards_mastered ?? 0} flashcards mastered. ` +
+        "Open My Progress for details.";
+
+    // Course-level quiz averages, not unsupported topic-level estimates.
+    const courses = Array.isArray(progress.by_course) ? [...progress.by_course] : [];
+
+    const strongCourses = courses
+        .filter((course) => toNumber(course.average_score) >= 70)
+        .sort((a, b) => toNumber(b.average_score) - toNumber(a.average_score))
+        .slice(0, 3);
+
+    const weakCourses = courses
+        .filter((course) => toNumber(course.average_score) < 70)
+        .sort((a, b) => toNumber(a.average_score) - toNumber(b.average_score))
+        .slice(0, 3);
+
+    renderCourseBars("strong", strongCourses, "No course has a quiz average of 70% or more yet.");
+    renderCourseBars("weak", weakCourses, "No lower-scoring courses from completed quizzes.");
+
+    const weakestCourse = [...courses].sort(
+        (a, b) => toNumber(a.average_score) - toNumber(b.average_score)
+    )[0];
+
+    $("nextStep").textContent = weakestCourse
+        ? `Next step: review ${weakestCourse.course_code || weakestCourse.course_name} ` +
+          `(quiz average ${formatScore(weakestCourse.average_score)}), then practise with a new quiz.`
+        : "Next step: upload a lecture, ask StudyMate a question, and try a short quiz.";
+
+    renderRecentActivity(progress);
+    renderStudyStreak(progress);
+}
+
+
+// ============================================================
+// 10. Course materials API: recent courses and indexed count
+// ============================================================
+function renderMaterials(data) {
+    const courses = Array.isArray(data.courses) ? data.courses : [];
+    const container = $("recentCourses");
+    container.replaceChildren();
+
+    if (courses.length === 0) {
+        addElement(container, "p", "No courses created yet. Start by creating a course.", "empty");
+    }
+
+    let indexedMaterials = 0;
+
+    courses.forEach((course, index) => {
+        const indexedLectures = (course.materials || []).filter((material) => material.indexed);
+        indexedMaterials += indexedLectures.length;
+
+        // Display only the latest four courses; count all indexed materials.
+        if (index >= 4) {
+            return;
+        }
+
+        const row = addElement(container, "div", undefined, "activity-item");
+        addElement(row, "strong", `${course.course_code} — ${course.course_name}`);
+        addElement(
+            row,
+            "span",
+            `${indexedLectures.length} indexed lecture${indexedLectures.length === 1 ? "" : "s"}`,
+            "tag"
+        );
+    });
+
+    const statCards = $("stats").querySelectorAll(".stat");
+
+    if (statCards.length >= 4) {
+        statCards[3].querySelector("b").textContent = String(indexedMaterials);
+        statCards[3].lastElementChild.textContent = "Ready-to-use lecture materials";
+    }
+}
+
+
+// ============================================================
+// 11. Page initialization and error handling
+// ============================================================
+async function initializeDashboard() {
+    try {
+        const progress = await fetchJSON("{% url 'progress_data' %}");
+
+        if (
+            !progress.summary ||
+            !Array.isArray(progress.quiz_history) ||
+            !Array.isArray(progress.game_history)
+        ) {
+            throw new Error("Unexpected progress API response.");
+        }
+
+        renderProgress(progress);
+    } catch (error) {
+        $("dashError").textContent = error.message;
+        $("dashError").classList.remove("hide");
+        $("stats").replaceChildren();
+        addElement(
+            $("stats"),
+            "p",
+            "Dashboard progress unavailable. Please refresh after checking the server.",
+            "empty"
+        );
+        return;
+    }
+
+    try {
+        const materials = await fetchJSON("{% url 'list_course_materials' %}");
+        renderMaterials(materials);
+    } catch (error) {
+        const container = $("recentCourses");
+        container.replaceChildren();
+        addElement(container, "p", `Could not load materials: ${error.message}`, "empty");
+    }
+}
+
+initializeDashboard();
+</script></body></html>
