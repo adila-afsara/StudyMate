@@ -381,3 +381,149 @@ class HandwrittenNote(models.Model):
 
     def __str__(self):
         return self.title
+
+
+# ============================================================
+# GAME ACTIVITY / GAME ATTEMPTS
+# ============================================================
+
+class GameAttempt(models.Model):
+
+    GAME_TYPE_CHOICES = [
+        ("match", "Match the Concepts"),
+        ("truefalse", "True or False"),
+    ]
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="game_attempts"
+    )
+
+    course = models.ForeignKey(
+        Course,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="game_attempts"
+    )
+
+    game_type = models.CharField(
+        max_length=20,
+        choices=GAME_TYPE_CHOICES
+    )
+
+    topic = models.CharField(
+        max_length=255,
+        blank=True,
+        default=""
+    )
+
+    # Final percentage score
+    score = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=0.00
+    )
+
+    total_questions = models.PositiveIntegerField(default=0)
+
+    correct_answers = models.PositiveIntegerField(default=0)
+
+    # Particularly useful for Match the Concepts
+    moves = models.PositiveIntegerField(default=0)
+
+    time_taken_seconds = models.PositiveIntegerField(default=0)
+
+    # Additional game-specific information
+    details = models.JSONField(default=dict, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return (
+            f"{self.get_game_type_display()} - "
+            f"{self.user} - {self.score}%"
+        )
+
+
+# ============================================================
+# STUDENT PROFILE AND SETTINGS
+# ============================================================
+
+class StudentProfile(models.Model):
+
+    YEAR_CHOICES = [
+        ("1st Year", "1st Year"),
+        ("2nd Year", "2nd Year"),
+        ("3rd Year", "3rd Year"),
+        ("4th Year", "4th Year"),
+        ("5th Year", "5th Year"),
+        ("Graduate", "Graduate"),
+        ("Other", "Other"),
+    ]
+
+    EXPLANATION_CHOICES = [
+        ("Simple", "Simple"),
+        ("Normal", "Normal"),
+        ("Example", "Example-based"),
+        ("Exam", "Exam-oriented"),
+    ]
+
+    THEME_CHOICES = [
+        ("light", "Light"),
+        ("dark", "Dark"),
+        ("system", "Match my device"),
+    ]
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="student_profile"
+    )
+
+    major = models.CharField(
+        max_length=150,
+        blank=True,
+        default=""
+    )
+
+    academic_year = models.CharField(
+        max_length=20,
+        choices=YEAR_CHOICES,
+        blank=True,
+        default=""
+    )
+
+    explanation_style = models.CharField(
+        max_length=20,
+        choices=EXPLANATION_CHOICES,
+        default="Simple"
+    )
+
+    quiz_goal = models.PositiveIntegerField(default=10)
+
+    theme = models.CharField(
+        max_length=10,
+        choices=THEME_CHOICES,
+        default="system"
+    )
+
+    reminder_preference = models.CharField(
+        max_length=20,
+        choices=[
+            ("Off", "Off"),
+            ("Daily", "Daily"),
+            ("Weekdays only", "Weekdays only"),
+        ],
+        default="Off"
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Profile of {self.user.get_username()}"
