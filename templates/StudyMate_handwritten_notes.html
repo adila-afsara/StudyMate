@@ -152,14 +152,14 @@
         <div class="header-inner">
             <div class="brand"><span class="brand-icon">🎓</span> StudyMate</div>
             <nav class="site-nav" aria-label="Main navigation">
-                <span class="unavailable" title="Dashboard route not configured">🏠 Dashboard</span>
+                <a href="/dashboard/">🏠 Dashboard</a>
                 <a href="{% url 'courses_page' %}">📚 My Courses</a>
                 <a href="{% url 'chatbot_page' %}">💬 Ask StudyMate</a>
                 <a href="{% url 'youtube_recommendations_page' %}">▶ YouTube Videos</a>
                 <a href="{% url 'flashcards_page' %}">🃏 Flashcards</a>
                 <a href="{% url 'quiz_page' %}">📝 Practice &amp; Quiz</a>
                 <a href="{% url 'handwritten_notes_page' %}" class="active" aria-current="page">✍️ Handwritten Notes</a>
-                <span class="unavailable" title="Games route not configured">🎮 Games</span>
+                <a href="{% url 'games_page' %}">🎮 Games</a>
                 <a href="{% url 'progress_page' %}">📈 My Progress</a>
             </nav>
             <div class="account">
@@ -506,4 +506,3 @@
     </script>
 </body>
 </html>
-
