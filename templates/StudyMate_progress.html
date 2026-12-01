@@ -659,6 +659,19 @@
                 align-items:flex-start;
             }
         }
+
+        /* Learning Games: reuse the dashboard's existing card and history styles. */
+        .games-heading {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:12px;
+            flex-wrap:wrap;
+            margin:26px 0 8px;
+        }
+        .games-heading h2 { margin:0; font-size:21px; }
+        .games-heading p { margin:3px 0 0; font-size:13px; color:var(--muted); }
+        .game-meta { font-size:12px; color:var(--muted); margin-top:4px; }
     </style>
 </head>
 <body>
@@ -675,13 +688,14 @@
         </div>
 
         <nav aria-label="Primary navigation">
-            <span class="nav-unavailable" title="Dashboard route not yet configured">🏠 Dashboard</span>
+            <span class="/dashboard/">🏠 Dashboard</span>
             <a href="{% url 'courses_page' %}">📚 My Courses</a>
             <a href="{% url 'chatbot_page' %}">💬 Ask StudyMate</a>
             <a href="{% url 'youtube_recommendations_page' %}">▶ YouTube Videos</a>
             <a href="{% url 'flashcards_page' %}">🃏 Flashcards</a>
             <a href="{% url 'quiz_page' %}">📝 Practice &amp; Quiz</a>
-            <span class="nav-unavailable" title="Games route not yet configured">🎮 Games</span>
+            <a href="/courses/handwritten/">✍️ Handwritten Notes</a>
+            <a href="{% url 'games_page' %}">🎮 Games</a>
             <a href="{% url 'progress_page' %}" class="active" aria-current="page">📈 My Progress</a>
         </nav>
 
@@ -714,7 +728,7 @@
         <header class="top">
             <div>
                 <h1>📈 My Progress</h1>
-                <p>Your quiz results and flashcard learning, directly from StudyMate.</p>
+                <p>Your quiz, flashcard, and learning game results, directly from StudyMate.</p>
             </div>
             <button id="refreshBtn" class="btn" type="button">↻ Refresh</button>
         </header>
@@ -754,6 +768,32 @@
                 <div class="label">📚 Courses Created</div>
                 <div class="number" id="coursesCount">—</div>
                 <div class="sub" id="coursesDescription">Courses in your library</div>
+            </div>
+        </section>
+
+        <!-- Game activity: separate from quiz grading because Match scores measure efficiency. -->
+        <div class="games-heading">
+            <div>
+                <h2>🎮 Learning Games</h2>
+                <p>Results from your completed Match the Concepts and True or False games.</p>
+            </div>
+            <a class="btn" href="{% url 'games_page' %}" style="text-decoration:none">Play games</a>
+        </div>
+        <section class="stats" aria-label="Learning game overview">
+            <div class="stat">
+                <div class="label">🎮 Games Played</div>
+                <div class="number" id="gamesPlayed">—</div>
+                <div class="sub" id="gameTypeCounts">Match and True or False</div>
+            </div>
+            <div class="stat">
+                <div class="label">⭐ Average Game Score</div>
+                <div class="number" id="averageGameScore">—</div>
+                <div class="sub">Average of completed games</div>
+            </div>
+            <div class="stat">
+                <div class="label">🏆 Best Game Score</div>
+                <div class="number" id="bestGameScore">—</div>
+                <div class="sub" id="totalGameTime">Total play time: —</div>
             </div>
         </section>
 
@@ -840,6 +880,42 @@
                     </thead>
                     <tbody id="historyRows">
                         <tr><td colspan="6" class="muted">Loading quiz history…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Game-only course scores: deliberately not blended with quiz averages. -->
+        <section class="card full-card" aria-labelledby="gameCourseHeading" style="margin-top:20px">
+            <div class="card-head">
+                <h2 id="gameCourseHeading">Game performance by course</h2>
+                <p>Average matching-efficiency and True or False scores for each course.</p>
+            </div>
+            <div id="gameCoursePerformance" class="courses">
+                <p class="empty">Loading game performance…</p>
+            </div>
+        </section>
+
+        <!-- Real game attempt history from MySQL -->
+        <section class="card" aria-labelledby="gameHistoryHeading">
+            <div class="card-head">
+                <h2 id="gameHistoryHeading">Game history</h2>
+                <p>Recent saved game attempts. Matching scores reflect move efficiency; True or False scores reflect answer accuracy.</p>
+            </div>
+            <div class="history-wrap">
+                <table class="history">
+                    <thead>
+                        <tr>
+                            <th>Game</th>
+                            <th>Course</th>
+                            <th>Score</th>
+                            <th>Result</th>
+                            <th>Time</th>
+                            <th>Played</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gameHistoryRows">
+                        <tr><td colspan="6" class="muted">Loading game history…</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -1068,6 +1144,75 @@
         }
 
         // ------------------------------------------------------------
+        // Learning Games progress (from completed MySQL GameAttempt rows)
+        // ------------------------------------------------------------
+        function renderGameSummary(summary) {
+            const played = toNumber(summary.games_played);
+            const matches = toNumber(summary.match_games_played);
+            const trueFalse = toNumber(summary.truefalse_games_played);
+            $("gamesPlayed").textContent = played;
+            $("averageGameScore").textContent = percent(summary.average_game_score);
+            $("bestGameScore").textContent = percent(summary.best_game_score);
+            $("gameTypeCounts").textContent = `${matches} Match · ${trueFalse} True or False`;
+            $("totalGameTime").textContent = `Total play time: ${duration(summary.total_game_time_seconds)}`;
+        }
+
+        function renderGameCourses(courses) {
+            const container = $("gameCoursePerformance");
+            container.replaceChildren();
+            if (!Array.isArray(courses) || courses.length === 0) {
+                add(container, "p", "Finish a game to see your course-level game progress here.", "empty");
+                return;
+            }
+            courses.forEach((course) => {
+                const item = add(container, "div", undefined, "course-item");
+                const heading = add(item, "div", undefined, "course-title");
+                add(heading, "strong", `${course.course_code || "Course"} — ${course.course_name || ""}`);
+                add(heading, "span", percent(course.average_score));
+                const track = add(item, "div", undefined, "track");
+                const fill = add(track, "div", undefined, "track-fill");
+                fill.style.width = `${clampPercent(course.average_score)}%`;
+                const meta = add(item, "div", undefined, "course-info");
+                const count = toNumber(course.games_played);
+                add(meta, "span", `${count} completed game${count === 1 ? "" : "s"}`);
+                add(meta, "span", `Best: ${percent(course.best_score)}`);
+            });
+        }
+
+        function renderGameHistory(history) {
+            const tableBody = $("gameHistoryRows");
+            tableBody.replaceChildren();
+            if (!Array.isArray(history) || history.length === 0) {
+                const row = add(tableBody, "tr");
+                add(row, "td", "No completed games yet. Play a game to see your results here.", "empty").colSpan = 6;
+                return;
+            }
+            history.forEach((attempt) => {
+                const row = add(tableBody, "tr");
+                const type = attempt.game_type === "match" ? "Match the Concepts" :
+                    attempt.game_type === "truefalse" ? "True or False" : "Learning game";
+                const gameCell = add(row, "td");
+                add(gameCell, "strong", attempt.game_title || type);
+                add(gameCell, "div", attempt.topic || "All topics", "game-meta");
+                add(row, "td", attempt.course_code || "—");
+                const score = toNumber(attempt.score);
+                const scoreClass = score >= 80 ? "good" : (score < 50 ? "low" : "");
+                add(add(row, "td"), "span", percent(attempt.score), `pill ${scoreClass}`);
+                const resultCell = add(row, "td");
+                const correct = toNumber(attempt.correct_answers);
+                const total = toNumber(attempt.total_questions);
+                if (attempt.game_type === "match") {
+                    add(resultCell, "span", `${correct}/${total} pairs matched`);
+                    add(resultCell, "div", `${toNumber(attempt.moves)} moves · efficiency score`, "game-meta");
+                } else {
+                    add(resultCell, "span", `${correct}/${total} correct`);
+                }
+                add(row, "td", duration(attempt.time_taken_seconds));
+                add(row, "td", dateLabel(attempt.created_at));
+            });
+        }
+
+        // ------------------------------------------------------------
         // Retrieve current user's progress from the Django API
         // ------------------------------------------------------------
         async function loadProgress() {
@@ -1106,6 +1251,9 @@
                 renderBreakdown(data.answer_breakdown);
                 renderCourses(data.by_course);
                 renderHistory(data.quiz_history);
+                renderGameSummary(data.summary);
+                renderGameCourses(data.game_by_course || []);
+                renderGameHistory(data.game_history || []);
             } catch (error) {
                 console.error("StudyMate progress:", error);
                 errorBox.textContent = error.message || "Could not load your progress.";
