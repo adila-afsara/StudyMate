@@ -1,1441 +1,425 @@
 <!DOCTYPE html>
 <html lang="en">
- <head>
-  <meta charset="utf-8"/>
-  <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
-  <title>
-   My Courses — StudyMate
-  </title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-  <style>
-   :root {
-    --bg:#F6F5FA;
-    --card:#fff;
-    --p:#6D4AE8;
-    --pd:#5636C9;
-    --pl:#F0ECFD;
-    --line:#E7E4F0;
-    --text:#17151F;
-    --muted:#6C6880;
-    --on:#fff;
-    --ok:#1F8A5B;
-    --okl:#E6F5EE;
-    --bad:#D6455D;
-    --badl:#FDEBEE;
-    box-sizing:border-box;
-    padding-top:env(safe-area-inset-top,0px);
-    padding-bottom:env(safe-area-inset-bottom,0px)
-}
-@media (prefers-color-scheme:dark) {
-    :root:not([data-theme="light"]) {
-        --bg:#100E17;
-        --card:#191624;
-        --p:#9B82FF;
-        --pd:#B9A8FF;
-        --pl:#252038;
-        --line:#2C2740;
-        --text:#EEEBF7;
-        --muted:#9A94AE;
-        --on:#14101F;
-        --okl:#17332A;
-        --badl:#3A1D25
-    }
-}
-:root[data-theme="dark"] {
-    --bg:#100E17;
-    --card:#191624;
-    --p:#9B82FF;
-    --pd:#B9A8FF;
-    --pl:#252038;
-    --line:#2C2740;
-    --text:#EEEBF7;
-    --muted:#9A94AE;
-    --on:#14101F;
-    --okl:#17332A;
-    --badl:#3A1D25
-}
-* {
-    margin:0;
-    padding:0;
-    box-sizing:border-box
-}
-html {
-    scroll-padding-top:env(safe-area-inset-top,0px)
-}
-body {
-    font-family:'Inter',system-ui,sans-serif;
-    font-size:15px;
-    line-height:1.55;
-    background:var(--bg);
-    color:var(--text);
-    min-height:100vh;
-    -webkit-font-smoothing:antialiased
-}
-h1,h2,h3 {
-    font-weight:700;
-    letter-spacing:-.02em;
-    line-height:1.2
-}
-button {
-    font-family:inherit;
-    cursor:pointer
-}
-:focus-visible {
-    outline:3px solid var(--p);
-    outline-offset:2px
-}
-.hide {
-    display:none!important
-}
-label {
-    display:block;
-    font-size:13px;
-    font-weight:600;
-    margin:14px 0 6px
-}
-input,select {
-    width:100%;
-    padding:11px 14px;
-    border:1px solid var(--line);
-    border-radius:10px;
-    font:inherit;
-    font-size:14px;
-    background:var(--card);
-    color:var(--text)
-}
-input:focus,select:focus {
-    border-color:var(--p);
-    outline:none;
-    box-shadow:0 0 0 3px var(--pl)
-}
-.btn {
-    display:inline-block;
-    background:var(--p);
-    color:var(--on);
-    border:0;
-    border-radius:10px;
-    padding:11px 18px;
-    font-weight:600;
-    font-size:14px;
-    transition:background .15s
-}
-.btn:hover {
-    background:var(--pd);
-    color:var(--on)
-}
-.btn.full {
-    width:100%;
-    margin-top:20px
-}
-.btn.ghost {
-    background:var(--pl);
-    color:var(--pd)
-}
-.btn.ghost:hover {
-    background:var(--line);
-    color:var(--pd)
-}
-
-/* auth */
-#login {
-    position:fixed;
-    inset:0;
-    z-index:50;
-    background:var(--card);
-    display:flex
-}
-.lp {
-    flex:1;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    padding:40px
-}
-.logo {
-    text-align:center;
-    margin-bottom:28px
-}
-.logo i {
-    width:52px;
-    height:52px;
-    border-radius:15px;
-    background:var(--p);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:26px;
-    font-style:normal;
-    margin:0 auto 12px
-}
-.logo b {
-    font-size:22px;
-    letter-spacing:-.02em;
-    display:block
-}
-.logo p {
-    font-size:13px;
-    color:var(--muted)
-}
-.fbox {
-    width:100%;
-    max-width:380px
-}
-.fbox h2 {
-    font-size:26px;
-    margin-bottom:4px
-}
-.fbox>p {
-    color:var(--muted);
-    font-size:14px;
-    margin-bottom:8px
-}
-.rp {
-    flex:1;
-    background:var(--pl);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    padding:48px;
-    text-align:center
-}
-.rp .big {
-    font-size:64px
-}
-.rp h2 {
-    font-size:28px;
-    margin:12px 0
-}
-.rp ul {
-    list-style:none;
-    max-width:320px;
-    margin:24px auto 0;
-    text-align:left;
-    display:grid;
-    gap:10px
-}
-.rp li {
-    background:var(--card);
-    border:1px solid var(--line);
-    border-radius:12px;
-    padding:12px 14px;
-    font-size:14px
-}
-
-/* site header + page */
-.sl {
-    display:flex;
-    align-items:center;
-    gap:10px;
-    font-size:18px;
-    font-weight:700;
-    letter-spacing:-.02em
-}
-.sl i {
-    width:34px;
-    height:34px;
-    border-radius:10px;
-    background:var(--p);
-    display:grid;
-    place-items:center;
-    font-size:18px;
-    font-style:normal
-}
-aside {
-    position:sticky;
-    top:0;
-    z-index:10;
-    display:flex;
-    align-items:center;
-    gap:28px;
-    height:66px;
-    padding:0 max(5vw,20px);
-    background:var(--card);
-    border-bottom:1px solid var(--line)
-}
-aside nav {
-    flex:1;
-    display:flex;
-    gap:4px
-}
-nav button {
-    display:flex;
-    align-items:center;
-    gap:6px;
-    width:auto;
-    margin:0;
-    padding:8px 14px;
-    border:0;
-    border-radius:99px;
-    background:none;
-    color:var(--muted);
-    font-size:14px;
-    font-weight:500;
-    white-space:nowrap
-}
-nav button:hover {
-    background:var(--bg);
-    color:var(--text)
-}
-nav button.on {
-    background:var(--pl);
-    color:var(--pd);
-    font-weight:600
-}
-.su {
-    padding:0;
-    border:0;
-    font-size:13px;
-    display:flex;
-    gap:10px;
-    align-items:center;
-    white-space:nowrap
-}
-.su i {
-    font-style:normal;
-    width:34px;
-    height:34px;
-    border-radius:50%;
-    background:var(--pl);
-    display:grid;
-    place-items:center
-}
-main {
-    margin:0 auto;
-    padding:40px 5vw 56px;
-    max-width:1120px
-}
-main::after {
-    content:"🎓 StudyMate · Junior Design Project · Built with Retrieval-Augmented Generation";
-    display:block;
-    text-align:center;
-    font-size:13px;
-    color:var(--muted);
-    margin-top:56px;
-    padding-top:20px;
-    border-top:1px solid var(--line)
-}
-.top {
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-end;
-    gap:12px;
-    flex-wrap:wrap;
-    margin-bottom:28px;
-    padding-bottom:20px;
-    border-bottom:1px solid var(--line)
-}
-.top h1 {
-    font-size:34px
-}
-.top p {
-    color:var(--muted);
-    font-size:14px;
-    margin-top:2px
-}
-.chip {
-    display:inline-flex;
-    gap:6px;
-    align-items:center;
-    background:var(--pl);
-    color:var(--pd);
-    border-radius:99px;
-    padding:6px 14px;
-    font-size:13px;
-    font-weight:600;
-    border:0
-}
-.grid {
-    display:grid;
-    gap:16px
-}
-.g4 {
-    grid-template-columns:repeat(auto-fit,minmax(170px,1fr))
-}
-.g2 {
-    grid-template-columns:repeat(auto-fit,minmax(300px,1fr))
-}
-.card {
-    background:var(--card);
-    border:1px solid var(--line);
-    border-radius:16px;
-    padding:20px
-}
-.card h3 {
-    font-size:16px;
-    margin-bottom:12px
-}
-.stat span {
-    font-size:13px;
-    color:var(--muted);
-    display:block
-}
-.stat b {
-    display:block;
-    font-size:30px;
-    letter-spacing:-.02em;
-    margin-top:4px
-}
-.mood {
-    display:flex;
-    gap:8px;
-    flex-wrap:wrap
-}
-.mood button {
-    font-size:26px;
-    width:52px;
-    height:52px;
-    border-radius:14px;
-    border:1px solid var(--line);
-    background:var(--card)
-}
-.mood button:hover {
-    border-color:var(--p)
-}
-.mood button.on {
-    border-color:var(--p);
-    background:var(--pl)
-}
-.mnote {
-    margin-top:12px;
-    font-size:13px;
-    color:var(--muted);
-    min-height:40px
-}
-.quote {
-    background:var(--pl);
-    border-radius:16px;
-    padding:22px
-}
-.quote q {
-    display:block;
-    font-size:18px;
-    font-weight:600;
-    line-height:1.45;
-    letter-spacing:-.01em;
-    margin:8px 0;
-    quotes:none
-}
-.quote small {
-    color:var(--muted);
-    font-weight:500
-}
-.cycle {
-    display:flex;
-    flex-wrap:wrap;
-    gap:8px;
-    align-items:center;
-    font-size:13px;
-    font-weight:600;
-    color:var(--muted)
-}
-.cycle span {
-    background:var(--pl);
-    color:var(--pd);
-    border-radius:99px;
-    padding:6px 14px
-}
-.cycle span.now {
-    background:var(--p);
-    color:var(--on)
-}
-.bar {
-    height:8px;
-    border-radius:99px;
-    background:var(--pl);
-    overflow:hidden;
-    margin:6px 0 14px
-}
-.bar div {
-    height:100%;
-    border-radius:99px;
-    background:var(--p)
-}
-.bar div.lo {
-    background:var(--bad)
-}
-.bar div.hi {
-    background:var(--ok)
-}
-.row {
-    display:flex;
-    justify-content:space-between;
-    font-size:13px;
-    gap:8px
-}
-.tag {
-    font-size:12px;
-    font-weight:600;
-    border-radius:99px;
-    padding:3px 10px;
-    background:var(--pl);
-    color:var(--pd)
-}
-.tag.ok {
-    background:var(--okl);
-    color:var(--ok)
-}
-.tag.bad {
-    background:var(--badl);
-    color:var(--bad)
-}
-.drop {
-    border:1.5px dashed var(--line);
-    border-radius:12px;
-    padding:16px;
-    text-align:center;
-    cursor:pointer;
-    font-size:13px;
-    color:var(--muted);
-    display:block;
-    margin-top:14px;
-    font-weight:500
-}
-.drop:hover,.drop:focus-within {
-    border-color:var(--p);
-    background:var(--pl);
-    color:var(--pd)
-}
-.drop input {
-    display:none
-}
-.file {
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:8px;
-    border-top:1px solid var(--line);
-    padding:10px 0;
-    font-size:13px
-}
-.empty {
-    color:var(--muted);
-    font-size:13px;
-    padding:8px 0
-}
-.form {
-    display:grid;
-    grid-template-columns:1fr 2fr auto;
-    gap:12px;
-    align-items:end
-}
-.form label {
-    margin-top:0
-}
-
-/* chat */
-.chat {
-    display:flex;
-    flex-direction:column;
-    height:calc(100vh - 230px);
-    min-height:420px
-}
-.msgs {
-    flex:1;
-    overflow-y:auto;
-    display:flex;
-    flex-direction:column;
-    gap:12px
-}
-.m {
-    max-width:78%;
-    padding:11px 14px;
-    border-radius:14px;
-    font-size:14.5px
-}
-.m.u {
-    align-self:flex-end;
-    background:var(--p);
-    color:var(--on);
-    border-bottom-right-radius:4px
-}
-.m.b {
-    background:var(--bg);
-    border:1px solid var(--line);
-    border-bottom-left-radius:4px
-}
-.src {
-    display:inline-block;
-    margin:8px 6px 0 0;
-    font-size:12px;
-    font-weight:500;
-    background:var(--card);
-    border:1px solid var(--line);
-    border-radius:99px;
-    padding:3px 10px;
-    color:var(--pd)
-}
-.modes {
-    display:flex;
-    gap:8px;
-    flex-wrap:wrap;
-    margin-bottom:14px
-}
-.modes button {
-    border:1px solid var(--line);
-    background:var(--card);
-    color:var(--text);
-    border-radius:99px;
-    padding:7px 14px;
-    font-size:13px;
-    font-weight:500
-}
-.modes button.on {
-    background:var(--p);
-    border-color:var(--p);
-    color:var(--on)
-}
-.send {
-    display:flex;
-    gap:8px;
-    margin-top:14px
-}
-
-/* quiz */
-.opt {
-    display:block;
-    width:100%;
-    text-align:left;
-    border:1px solid var(--line);
-    background:var(--card);
-    color:var(--text);
-    border-radius:12px;
-    padding:13px 16px;
-    margin-top:8px;
-    font-size:14px
-}
-.opt:hover {
-    border-color:var(--p)
-}
-.opt.sel {
-    border-color:var(--p);
-    background:var(--pl)
-}
-.rev {
-    border-left:3px solid var(--bad);
-    background:var(--badl);
-    border-radius:8px;
-    padding:12px 14px;
-    margin-top:12px;
-    font-size:13px
-}
-.tb {
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:10px
-}
-.cta {
-    background:var(--pl);
-    border-radius:20px;
-    margin-bottom:48px
-}
-@media(max-width:820px) {
-    #login .rp {
-        display:none
-    }
-    aside {
-        gap:10px;
-        padding:0 12px;
-        height:58px;
-        overflow-x:auto
-    }
-    .sl {
-        font-size:0
-    }
-    .sl i {
-        font-size:18px
-    }
-    .su {
-        display:none
-    }
-    main {
-        padding:24px 16px 48px
-    }
-    .top h1 {
-        font-size:26px
-    }
-    .form {
-        grid-template-columns:1fr
-    }
-    .m {
-        max-width:92%
-    }
-}
-
-/* study buddy touches */
-.m.b {
-    margin-left:40px;
-    position:relative
-}
-.m.b::before {
-    content:"🦉";
-    position:absolute;
-    left:-40px;
-    top:0;
-    width:32px;
-    height:32px;
-    border-radius:50%;
-    background:var(--card);
-    border:1px solid var(--line);
-    display:grid;
-    place-items:center;
-    font-size:17px
-}
-.demo .m.b {
-    margin-left:40px
-}
-.goal .bar {
-    height:12px;
-    margin:8px 0 12px
-}
-.goal p {
-    font-size:14px;
-    color:var(--muted)
-}
-
-/* motivation banner */
-.banner {
-    display:flex;
-    align-items:center;
-    gap:26px;
-    background:var(--pl);
-    border:2px solid color-mix(in srgb,var(--p) 45%,var(--line));
-    border-radius:20px;
-    padding:22px 28px;
-    margin-bottom:24px
-}
-.banner .art {
-    position:relative;
-    flex:none;
-    width:104px;
-    height:104px;
-    border-radius:50%;
-    background:var(--card);
-    display:grid;
-    place-items:center;
-    font-size:58px
-}
-.banner .art i {
-    position:absolute;
-    font-style:normal;
-    font-size:20px
-}
-.banner .a1 {
-    top:-4px;
-    left:-6px
-}
-.banner .a2 {
-    top:0;
-    right:-8px
-}
-.banner .a3 {
-    bottom:2px;
-    left:-10px
-}
-.banner .a4 {
-    bottom:-2px;
-    right:-4px
-}
-.banner h2 {
-    font-size:22px;
-    color:var(--pd);
-    margin-bottom:4px
-}
-.banner p {
-    color:var(--muted);
-    font-size:14.5px
-}
-.banner .btn {
-    flex:none
-}
-@media(max-width:820px) {
-    .banner {
-        flex-direction:column;
-        text-align:center;
-        padding:22px 18px
-    }
-}
-.banner .art {
-    width:120px;
-    height:120px;
-    background:none;
-    border-radius:0;
-    display:block
-}
-.banner .art svg {
-    width:100%;
-    height:100%
-}
-
-/* user menu */
-.su {
-    position:relative
-}
-.ub {
-    display:flex;
-    align-items:center;
-    gap:10px;
-    background:none;
-    border:0;
-    padding:4px 8px;
-    border-radius:12px;
-    color:var(--text);
-    text-align:left;
-    font-size:13px;
-    line-height:1.3
-}
-.ub:hover {
-    background:var(--bg)
-}
-.ub small {
-    color:var(--muted);
-    font-size:12px
-}
-.um {
-    position:fixed;
-    top:62px;
-    right:max(5vw,20px);
-    width:210px;
-    background:var(--card);
-    border:1px solid var(--line);
-    border-radius:14px;
-    padding:6px;
-    box-shadow:0 18px 40px -20px rgba(23,21,31,.45);
-    z-index:30
-}
-.um a,.um button {
-    display:block;
-    width:100%;
-    text-align:left;
-    padding:10px 12px;
-    border:0;
-    background:none;
-    border-radius:9px;
-    color:var(--text);
-    font-size:14px;
-    text-decoration:none
-}
-.um a:hover,.um button:hover {
-    background:var(--pl)
-}
-.um #lo {
-    color:var(--bad)
-}
-@media(max-width:820px) {
-    .su {
-        display:flex
-    }
-    .ub span,.ub b {
-        display:none
-    }
-    .um {
-        right:12px
-    }
-}
- 
-/* Long uploaded filenames should not stretch or overlap course cards. */
-#clist > .card { min-width: 0; }
-#clist .row { align-items: flex-start; flex-wrap: wrap; }
-#clist .file { min-width: 0; flex-wrap: wrap; align-items: flex-start; }
-#clist .material-filename { min-width: 0; flex: 1 1 180px; overflow-wrap: anywhere; }
-#clist .file .tag { flex: 0 0 auto; max-width: 100%; }
- </style>
- </head>
- <body data-page="courses">
-  <!-- STUDYMATE LOGOUT FIX V2: this is the active Django courses template -->
-  <!-- Real Django logout: submits a CSRF-protected POST to django-allauth. -->
-  <form id="django-logout-form" method="post" action="{% url 'account_logout' %}" style="display:none;">
-    {% csrf_token %}
-  </form>
-  <aside>
-   <div class="sl">
-    <i>
-     🎓
-    </i>
-    StudyMate
-   </div>
-   <nav id="nav">
-    <button data-v="dash">
-     🏠 Dashboard
-    </button>
-    <button data-v="courses">
-     📚 My Courses
-    </button>
-    <button data-v="ask">
-     💬 Ask StudyMate
-    </button>
-    <button data-v="youtube">
-    ▶ YouTube Videos
-    </button> 
-    <button data-v="cards">🃏 Flashcards</button>
-    <button data-v="quiz">
-     📝 Practice &amp; Quiz
-    </button>
-    <button data-v="games">🎮 Games</button>
-    <button data-v="prog">
-     📈 My Progress
-    </button>
-   </nav>
-   <div class="su">
-    <i>
-     🧑‍🎓
-    </i>
-    <div>
-     <b>
-      Adila
-     </b>
-     <br/>
-     <span style="color:var(--muted)">
-      Junior, CSE
-     </span>
-    </div>
-   </div>
-  </aside>
-  <main>
-   <section id="v-courses">
-    <div class="top">
-     <div>
-      <h1>
-       📚 My Courses
-      </h1>
-      <p>
-       Add a course, then upload its slides and notes.
-      </p>
-     </div>
-    </div>
-    <div class="card">
-     <h3>
-      ➕ Add a course
-     </h3>
-     <div class="form">
-      <div>
-       <label for="cc">
-        Code
-       </label>
-       <input id="cc" placeholder="CSE 327"/>
-      </div>
-      <div>
-       <label for="cn">
-        Course name
-       </label>
-       <input id="cn" placeholder="Software Testing"/>
-      </div>
-      <button class="btn" id="addc">
-       Add course
-      </button>
-     </div>
-    </div>
-    <div class="grid g2" id="clist" style="margin-top:16px">
-    </div>
-   </section>
-  </main>
-  <script>// Identify which StudyMate page is open so the matching navigation item can be highlighted.
-const PAGE=({
-    dashboard:'dash', chatbot:'ask', progress:'prog'
-})[document.body.dataset.page]||document.body.dataset.page;
-// A harmless fallback object: this prevents errors if shared code looks for an element that this page does not contain.
-const NOOP=new Proxy({
-    classList:{
-        add(){
-        },remove(){
-        },toggle(){
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>My Courses — StudyMate</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:#F6F5FA; --card:#fff; --p:#6D4AE8; --pd:#5636C9;
+            --pl:#F0ECFD; --line:#E7E4F0; --text:#17151F;
+            --muted:#6C6880; --on:#fff; --ok:#1F8A5B;
+            --okl:#E6F5EE; --bad:#D6455D; --badl:#FDEBEE;
         }
-    },children:[], style:{
-    }
-},{
-    set:()=>true, get:(t, k)=>k in t?t[k]:()=>{
-    }
-});
-// Shortcuts: $ finds one element; $$ finds all matching elements and returns them as an array.
-const $=s=>document.querySelector(s)||NOOP, $$=s=>[...document.querySelectorAll(s)];
-// The browser uses this key to save StudyMate data between visits.
-const KEY='studymate_state';
-// Sample starting data used when the browser has no saved StudyMate data yet.
-const S0={
-    courses:[{
-        code:'CSE 327', name:'Software Testing', files:[{
-            n:'Lecture3_Coverage.pdf', c:42
-        },{
-            n:'Week5_Integration.pptx', c:28
-        }]
-    },{
-        code:'CSE 311', name:'Database Systems', files:[]
-    }],
-    topics:{
-        'Branch Coverage':45, 'Unit Testing':72, 'Integration Testing':88
-    },hist:[{
-        t:'Integration Testing', s:88, d:'Mon'
-    },{
-        t:'Branch Coverage', s:45, d:'Sat'
-    }], mood:null
-};
-const Q=[["Software Testing quotes", "x"]];
-const quotes=[["Small progress each day adds up to big results.", "Study tip"], ["It always seems impossible until it is done.", "Nelson Mandela"], ["You don't have to be great to start, but you have to start to be great.", "Zig Ziglar"], ["The expert in anything was once a beginner.", "Helen Hayes"], ["Mistakes are proof that you are trying.", "Unknown"]];
-// Load saved data from the browser. If loading fails, the sample data below will be used.
-let S; try{
-    S=JSON.parse(localStorage.getItem(KEY))
-}
-catch(e){
-}
-S=S||S0;
-// Save the current StudyMate data as JSON in the browser's local storage.
-function save(){
-    try{
-        localStorage.setItem(KEY, JSON.stringify(S))
-    }
-    catch(e){
-    }
-}
-S.set=S.set||{
-    name:'Adila', email:'adila@email.com', prog:'Junior, CSE', mode:'Simple', goal:10, rem:'Off', theme:'system'
-};
-// Apply the saved appearance setting (system, light, or dark mode).
-function theme(){
-    const t=S.set.theme; if(t==='system')document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t)
-}
-theme();
-// Return just the user's first name for friendly greetings.
-const first=()=>S.set.name.split(' ')[0];
-let qi=0;
-const moods=[["😄", "Amazing", "Great energy! Try a Hard quiz and beat your best score."], ["😊", "Good", "Nice. Review one topic, then take a short Medium quiz."], ["😐", "Okay", "Start easy: ask for a Simple explanation, then 3 easy questions."], ["😔", "Tired", "Go gentle. Skim a summary for 10 minutes, then rest. That counts!"], ["😤", "Stressed", "Breathe. Pick just one weak topic and do 3 easy questions. One step only."]];
-
-const MAP = {
-    dash: 'StudyMate_dashboard.html',
-    courses: '/courses/',
-    ask: '/chatbot/',
-    youtube: '/courses/youtube/',
-    cards: 'StudyMate_flashcards.html',
-    quiz: 'StudyMate_quiz.html',
-    games: 'StudyMate_games.html',
-    prog: 'StudyMate_progress.html'
-};
-
-// Navigate to another StudyMate page using its filename from MAP.
-function show(v){
-    location.href=MAP[v]
-}
-$$('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===PAGE));
-$('#nav').onclick=e=>{
-    const b=e.target.closest('button'); if(b)show(b.dataset.v)
-};
-$$('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
-$('#go').onclick=()=>{
-    location.href=MAP.dash
-};
-// Build the HTML for a progress bar. 'n' is the topic name and 'p' is its percentage.
-function bar(n, p){
-    return `<div class="row"><span>${n}</span><b>${p}%</b></div><div class="bar"><div class="${p<60?'lo':p>=80?'hi':''}" style="width:${p}%"></div></div>`
-}
-// Update the dashboard with current scores, goals, strengths, and study suggestions.
-function dash(){
-    const ts=Object.entries(S.topics), avg=Math.round(S.hist.reduce((a, h)=>a+h.s, 0)/S.hist.length), m=S.courses.reduce((a, c)=>a+c.files.length, 0);
-    $('#stats').innerHTML=[['📝', S.hist.length, 'Quizzes taken'], ['⭐', avg+'%', 'Average score'], ['📚', S.courses.length, 'Courses'], ['📄', m, 'Materials uploaded']].map(x=>`<div class="card stat"><span>${x[0]} ${x[2]}</span><b>${x[1]}</b></div>`).join('');
-    const g=Math.min(S.hist.length, S.set.goal); $('#gt').textContent='🎯 Semester goal: '+S.set.goal+' quizzes'; $('#hi').textContent='Hi '+first()+'! Ready to learn? ✨'; $('#goalv').textContent=g+' / '+S.set.goal; $('#goalb').style.width=g/S.set.goal*100+'%'; $('#goalm').textContent=g>=S.set.goal?'Goal reached! Time to set a new one. 🎉':(S.set.goal-g)+' more quiz'+(S.set.goal-g>1?'zes':'')+' to reach your goal. You can do it!';
-    const lo=ts.filter(t=>t[1]<60), hi=ts.filter(t=>t[1]>=80);
-    const n=S.hist.length, wk=[...ts].sort((a, b)=>a[1]-b[1])[0];
-    $('#bn-t').textContent=avg>=80?"You're doing amazing! Keep it up! 🎉":avg>=60?"Great progress! Keep going! 💪":"Every quiz makes you stronger! 🌱";
-    $('#bn-m').textContent=`You've completed ${n} quiz${n>1?'zes':''} with an average of ${avg}%. Your progress report is ready${wk[1]<60?' — next, give '+wk[0]+' a little extra practice.':'!'}`;
-    $('#strong').innerHTML=hi.map(t=>bar(t[0], t[1])).join('')||'<p class="empty">Take a quiz to find your strengths.</p>';
-    $('#weak').innerHTML=lo.map(t=>bar(t[0], t[1])).join('')||'<p class="empty">Nothing urgent. Keep it up! 🎉</p>';
-    const w=ts.sort((a, b)=>a[1]-b[1])[0]; $('#nextStep').textContent=`Next step: review ${w[0]} (${w[1]}%), then take a short quiz on it.`;
-    $('#qt').textContent='“'+quotes[qi][0]+'”'; $('#qa').textContent='— '+quotes[qi][1];
-}
-$('#qn').onclick=()=>{
-    qi=(qi+1)%quotes.length; dash()
-};
-$('#mood').innerHTML=moods.map((m, i)=>`<button title="${m[1]}" aria-label="${m[1]}" data-i="${i}">${m[0]}</button>`).join('');
-$('#mood').onclick=e=>{
-    const b=e.target.closest('button'); if(!b)return; $$('#mood button').forEach(x=>x.classList.toggle('on', x===b)); const m=moods[b.dataset.i]; $('#mnote').innerHTML=`<b>Today's mood: ${m[1]} ${m[0]}</b><br/>${m[2]}`
-};
-// REAL DJANGO COURSE INTEGRATION
-// Course records are retrieved from MySQL through the Django API, not localStorage.
-// The existing page styling and layout are preserved.
-function getCsrfToken() {
-    const cookie = document.cookie.split('; ').find(value => value.startsWith('csrftoken='));
-    return cookie ? decodeURIComponent(cookie.slice('csrftoken='.length)) : '';
-}
-
-function courseElement(tag, text, className) {
-    const element = document.createElement(tag);
-    if (text !== undefined) element.textContent = text;
-    if (className) element.className = className;
-    return element;
-}
-
-async function rCourses() {
-    const list = document.getElementById('clist');
-    list.replaceChildren(courseElement('p', 'Loading courses and uploaded materials…', 'empty'));
-
-    try {
-        // This endpoint should return each course with its related materials.
-        const response = await fetch('/courses/course-materials/', {
-            credentials: 'same-origin'
-        });
-
-        if (response.redirected || response.status === 401 || response.status === 403) {
-            throw new Error('Please sign in to Django before viewing your courses.');
+        :root[data-theme="dark"] {
+            --bg:#100E17; --card:#191624; --p:#9B82FF; --pd:#B9A8FF;
+            --pl:#252038; --line:#2C2740; --text:#EEEBF7;
+            --muted:#9A94AE; --on:#14101F; --okl:#17332A; --badl:#3A1D25;
         }
-        if (!response.ok) {
-            throw new Error('Unable to load courses and materials (HTTP ' + response.status + ').');
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --bg:#100E17; --card:#191624; --p:#9B82FF; --pd:#B9A8FF;
+                --pl:#252038; --line:#2C2740; --text:#EEEBF7;
+                --muted:#9A94AE; --on:#14101F; --okl:#17332A; --badl:#3A1D25;
+            }
+        }
+        * { box-sizing:border-box; }
+        body {
+            margin:0; min-height:100vh; background:var(--bg); color:var(--text);
+            font-family:Inter,system-ui,sans-serif; font-size:15px; line-height:1.55;
+        }
+        button,input { font:inherit; }
+        button { cursor:pointer; }
+        button:disabled { cursor:not-allowed; opacity:.55; }
+        :focus-visible { outline:3px solid var(--p); outline-offset:2px; }
+        .hide { display:none!important; }
+
+        /* Same navigation design as StudyMate Flashcards. */
+        aside {
+            position:sticky; top:0; z-index:10; display:flex; align-items:center;
+            gap:24px; min-height:66px; padding:8px max(5vw,20px);
+            background:var(--card); border-bottom:1px solid var(--line);
+        }
+        .sl { display:flex; align-items:center; gap:10px; font-size:18px;
+              font-weight:700; white-space:nowrap; flex:none; }
+        .sl i { display:grid; place-items:center; width:34px; height:34px;
+                border-radius:10px; background:var(--p); font-style:normal; font-size:18px; }
+        nav { display:flex; align-items:center; gap:4px; flex:1; min-width:0;
+              overflow-x:auto; overflow-y:hidden; }
+        nav a {
+            display:inline-flex; align-items:center; gap:6px; padding:8px 12px;
+            border-radius:99px; color:var(--muted); text-decoration:none;
+            font-size:13px; white-space:nowrap; flex:none;
+        }
+        nav a:hover { background:var(--bg); color:var(--text); }
+        nav a.on { background:var(--pl); color:var(--pd); font-weight:600; }
+        nav a.unavailable { opacity:.65; cursor:not-allowed; }
+
+        /* Same profile menu and logout presentation as Flashcards. */
+        .su { position:relative; flex:none; }
+        .ub { display:flex; align-items:center; gap:8px; border:0; border-radius:12px;
+              background:transparent; padding:4px 8px; text-align:left;
+              color:var(--text); font-size:13px; }
+        .ub:hover { background:var(--bg); }
+        .avatar { display:grid; place-items:center; width:34px; height:34px;
+                  border-radius:50%; background:var(--pl); font-size:17px; }
+        .ub small { color:var(--muted); }
+        .um { position:absolute; top:48px; right:0; width:210px; background:var(--card);
+              border:1px solid var(--line); border-radius:14px; padding:6px;
+              box-shadow:0 18px 40px -20px rgba(23,21,31,.45); z-index:30; }
+        .um a,.um button { display:block; width:100%; text-align:left; padding:10px 12px;
+                          border:0; background:none; border-radius:9px; color:var(--text);
+                          font-size:14px; text-decoration:none; }
+        .um a:hover,.um button:hover { background:var(--pl); }
+        .um .unavailable { opacity:.6; cursor:not-allowed; }
+        #logoutButton { color:var(--bad); }
+
+        main { margin:auto; max-width:1120px; padding:40px 5vw 56px; }
+        main::after { content:"StudyMate · Junior Design Project · Built with Retrieval-Augmented Generation";
+                      display:block; text-align:center; font-size:13px; color:var(--muted);
+                      margin-top:56px; padding-top:20px; border-top:1px solid var(--line); }
+        .top { display:flex; justify-content:space-between; gap:12px; margin-bottom:28px;
+               padding-bottom:20px; border-bottom:1px solid var(--line); }
+        h1,h2,h3,p { margin-top:0; }
+        h1,h2,h3 { letter-spacing:-.02em; line-height:1.25; }
+        .top h1 { font-size:34px; margin-bottom:4px; }
+        .top p { color:var(--muted); font-size:14px; margin-bottom:0; }
+        .card { background:var(--card); border:1px solid var(--line);
+                border-radius:16px; padding:22px; min-width:0; }
+        .card h3 { font-size:16px; margin-bottom:14px; }
+        .grid { display:grid; gap:16px; }
+        .g2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        .form { display:grid; grid-template-columns:1fr 2fr auto;
+                gap:12px; align-items:end; }
+        label { display:block; margin:14px 0 6px; font-size:13px; font-weight:600; }
+        .form label { margin-top:0; }
+        input[type="text"] { width:100%; padding:11px 14px; border:1px solid var(--line);
+                             border-radius:10px; background:var(--card);
+                             color:var(--text); font-size:14px; }
+        input[type="text"]:focus { outline:none; border-color:var(--p);
+                                   box-shadow:0 0 0 3px var(--pl); }
+        .btn { background:var(--p); color:var(--on); border:0; border-radius:10px;
+               padding:11px 18px; font-size:14px; font-weight:600;
+               transition:background .15s ease; }
+        .btn:hover:not(:disabled) { background:var(--pd); }
+        .row { display:flex; justify-content:space-between; align-items:flex-start;
+               gap:12px; flex-wrap:wrap; }
+        .tag { display:inline-block; border-radius:99px; padding:3px 10px;
+               background:var(--pl); color:var(--pd); font-size:12px;
+               font-weight:600; white-space:nowrap; }
+        .tag.ok { background:var(--okl); color:var(--ok); }
+        .tag.bad { background:var(--badl); color:var(--bad); }
+        .empty { color:var(--muted); font-size:13px; padding:8px 0; }
+        .file { display:flex; justify-content:space-between; align-items:flex-start;
+                flex-wrap:wrap; gap:8px; border-top:1px solid var(--line);
+                padding:10px 0; font-size:13px; }
+        .material-filename { min-width:0; flex:1 1 180px; overflow-wrap:anywhere; }
+        .drop { display:block; border:1.5px dashed var(--line); border-radius:12px;
+                padding:16px; margin-top:14px; text-align:center; cursor:pointer;
+                color:var(--muted); font-size:13px; font-weight:500; }
+        .drop:hover,.drop:focus-within { border-color:var(--p);
+                                         background:var(--pl); color:var(--pd); }
+        .drop input[type="file"] { display:none; }
+        .drop.busy { cursor:wait; opacity:.65; }
+        #courseStatus { margin-top:12px; min-height:19px; font-size:13px;
+                        color:var(--muted); }
+        #courseStatus.error { color:var(--bad); }
+        #courseStatus.success { color:var(--ok); }
+        @media(max-width:900px) {
+            aside { gap:12px; padding:8px 14px; }
+            .sl span { display:none; }
+            main { padding:24px 16px 48px; }
+            .top h1 { font-size:27px; }
+        }
+        @media(max-width:650px) {
+            .g2 { grid-template-columns:1fr; }
+            .form { grid-template-columns:1fr; }
+            aside { flex-wrap:wrap; }
+            nav { order:3; flex-basis:100%; }
+            .ub .user-meta { display:none; }
+        }
+    </style>
+</head>
+<body data-page="courses">
+    <aside>
+        <div class="sl"><i aria-hidden="true">🎓</i><span>StudyMate</span></div>
+        <nav aria-label="Main navigation">
+            <!-- These three pages have no confirmed Django routes yet. -->
+            <a href="/dashboard/">🏠 Dashboard</a>
+            <a class="on" aria-current="page" href="{% url 'courses_page' %}">📚 My Courses</a>
+            <a href="{% url 'chatbot_page' %}">💬 Ask StudyMate</a>
+            <a href="{% url 'youtube_recommendations_page' %}">▶ YouTube Videos</a>
+            <a href="{% url 'flashcards_page' %}">🃏 Flashcards</a>
+            <a href="{% url 'quiz_page' %}">📝 Practice &amp; Quiz</a>
+            <a href="/courses/handwritten/">✍️ Handwritten Notes</a>
+            <a href="{% url 'games_page' %}">🎮 Games</a>
+            <a href="/courses/progress/">📈 My Progress</a>
+        </nav>
+        <div class="su">
+            <button type="button" class="ub" id="userMenuButton" aria-haspopup="true"
+                    aria-controls="userMenu" aria-expanded="false">
+                <span class="avatar" aria-hidden="true">🧑‍🎓</span>
+                <span class="user-meta"><strong>{{ request.user.get_username|default:'Student' }}</strong>
+                    <br><small>Student account</small></span>
+                <span aria-hidden="true">▾</span>
+            </button>
+            <div class="um hide" id="userMenu" role="menu">
+                <button type="button" class="unavailable" disabled role="menuitem">⚙️ Settings (not connected)</button>
+                <button type="button" class="unavailable" disabled role="menuitem">📈 My Progress (not connected)</button>
+                <button type="button" id="logoutButton" role="menuitem">🚪 Log out</button>
+            </div>
+        </div>
+    </aside>
+
+    <form id="djangoLogoutForm" method="post" action="{% url 'account_logout' %}" class="hide">
+        {% csrf_token %}
+    </form>
+
+    <main>
+        <section class="top">
+            <div><h1>📚 My Courses</h1>
+                <p>Add a course, then upload its slides and notes.</p></div>
+        </section>
+
+        <section class="card">
+            <h3>➕ Add a course</h3>
+            <div class="form">
+                <div><label for="cc">Code</label>
+                    <input id="cc" type="text" maxlength="50" placeholder="CSE 327" autocomplete="off"></div>
+                <div><label for="cn">Course name</label>
+                    <input id="cn" type="text" maxlength="255" placeholder="Software Testing" autocomplete="off"></div>
+                <button type="button" class="btn" id="addc">Add course</button>
+            </div>
+            <p id="courseStatus" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="grid g2" id="clist" aria-label="My saved courses" style="margin-top:16px">
+            <p class="empty">Loading courses and uploaded materials…</p>
+        </section>
+    </main>
+
+    <script>
+        'use strict';
+        // Named Django routes avoid fragile hard-coded endpoints.
+        const API = {
+            list: "{% url 'list_course_materials' %}",
+            add: "{% url 'add_course' %}",
+            upload: "{% url 'upload_material' %}"
+        };
+
+        const list = document.getElementById('clist');
+        const status = document.getElementById('courseStatus');
+        const addButton = document.getElementById('addc');
+        const codeInput = document.getElementById('cc');
+        const nameInput = document.getElementById('cn');
+
+        // Restore theme only. Courses, materials, and student identity come from Django/MySQL.
+        try {
+            const settings = JSON.parse(localStorage.getItem('studymate_state') || '{}');
+            const theme = settings?.set?.theme;
+            if (theme === 'light' || theme === 'dark') {
+                document.documentElement.dataset.theme = theme;
+            }
+        } catch (error) {
+            // Theme preference is optional.
         }
 
-        const payload = await response.json();
-        if (!Array.isArray(payload.courses)) {
-            throw new Error('Unexpected response. The API must return { courses: [...] }.');
+        function csrfToken() {
+            const input = document.querySelector('#djangoLogoutForm input[name="csrfmiddlewaretoken"]');
+            if (input?.value) return input.value;
+            const cookie = document.cookie.split('; ')
+                .find(part => part.startsWith('csrftoken='));
+            return cookie ? decodeURIComponent(cookie.slice('csrftoken='.length)) : '';
         }
 
-        list.replaceChildren();
-
-        if (payload.courses.length === 0) {
-            list.append(courseElement('p', 'No courses yet. Add your first course above.', 'empty'));
-            return;
+        function element(tag, text, className) {
+            const node = document.createElement(tag);
+            if (text !== undefined) node.textContent = String(text);
+            if (className) node.className = className;
+            return node;
         }
 
-        for (const course of payload.courses) {
-            const card = courseElement('div', undefined, 'card');
-            const row = courseElement('div', undefined, 'row');
-            row.append(
-                courseElement('h3', course.course_code || 'Course'),
-                courseElement('span', 'Saved in MySQL', 'tag ok')
-            );
+        function showStatus(message = '', isError = false) {
+            status.textContent = message;
+            status.classList.toggle('error', isError);
+            status.classList.toggle('success', Boolean(message) && !isError);
+        }
 
-            const name = courseElement('p', course.course_name || '');
-            name.style.fontSize = '14px';
-            name.style.marginBottom = '10px';
-            card.append(row, name);
+        async function requestJson(url, options = {}) {
+            const response = await fetch(url, { credentials: 'same-origin', ...options });
+            if (response.redirected || response.status === 401 || response.status === 403) {
+                throw new Error('Your session has expired. Please sign in and refresh.');
+            }
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                throw new Error(payload.error || `Request failed (HTTP ${response.status}).`);
+            }
+            return payload;
+        }
 
-            const materials = Array.isArray(course.materials) ? course.materials : [];
+        async function loadCourses() {
+            list.replaceChildren(element('p', 'Loading courses and uploaded materials…', 'empty'));
+            try {
+                const payload = await requestJson(API.list);
+                if (!Array.isArray(payload.courses)) {
+                    throw new Error('Unexpected course list response from Django.');
+                }
+                list.replaceChildren();
+                if (payload.courses.length === 0) {
+                    list.append(element('p', 'No courses yet. Add your first course above.', 'empty'));
+                    return;
+                }
 
-            if (materials.length > 0) {
-                card.append(courseElement('p', materials.length + ' uploaded material(s)', 'empty'));
+                for (const course of payload.courses) {
+                    const card = element('article', undefined, 'card');
+                    const heading = element('div', undefined, 'row');
+                    heading.append(
+                        element('h3', course.course_code || 'Course'),
+                        element('span', 'Saved in MySQL', 'tag ok')
+                    );
+                    const name = element('p', course.course_name || '');
+                    name.style.fontSize = '14px';
+                    name.style.marginBottom = '10px';
+                    card.append(heading, name);
 
-                for (const material of materials) {
-                    const fileRow = courseElement('div', undefined, 'file');
-                    const fileName = material.filename || material.title || material.file_name || 'Uploaded material';
-                    const icon = fileName.toLowerCase().endsWith('.pptx') ? '📊 ' : '📄 ';
-                    const fileLabel = courseElement('span', icon + fileName);
-                    fileLabel.className = 'material-filename';
-                    fileLabel.title = fileName;
-                    let statusText = 'Saved';
-                    let statusClass = 'tag';
-
-                    if (material.indexed === true || material.is_indexed === true) {
-                        statusText = '✓ Indexed';
-                        statusClass = 'tag ok';
-                    } else if (material.indexed === false || material.is_indexed === false) {
-                        statusText = 'Not indexed';
-                        statusClass = 'tag bad';
+                    const materials = Array.isArray(course.materials) ? course.materials : [];
+                    if (materials.length) {
+                        card.append(element('p', `${materials.length} uploaded material(s)`, 'empty'));
+                        for (const material of materials) {
+                            const row = element('div', undefined, 'file');
+                            const fileName = material.filename || material.title || material.file_name || 'Uploaded material';
+                            const label = element('span',
+                                (fileName.toLowerCase().endsWith('.pptx') ? '📊 ' : '📄 ') + fileName,
+                                'material-filename'
+                            );
+                            label.title = fileName;
+                            let message = 'Saved';
+                            let style = 'tag';
+                            if (material.indexed === true || material.is_indexed === true) {
+                                message = '✓ Indexed'; style = 'tag ok';
+                            } else if (material.indexed === false || material.is_indexed === false) {
+                                message = 'Not indexed'; style = 'tag bad';
+                            }
+                            row.append(label, element('span', message, style));
+                            card.append(row);
+                        }
+                    } else {
+                        card.append(element('p', 'No materials uploaded yet.', 'empty'));
                     }
 
-                    fileRow.append(fileLabel, courseElement('span', statusText, statusClass));
-                    card.append(fileRow);
+                    const uploadLabel = element('label', '📤 Upload PDF / PPTX', 'drop');
+                    const uploadInput = document.createElement('input');
+                    uploadInput.type = 'file';
+                    uploadInput.accept = '.pdf,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation';
+                    uploadInput.setAttribute('aria-label', `Upload PDF or PPTX to ${course.course_code || 'course'}`);
+                    uploadInput.addEventListener('change', async () => {
+                        const file = uploadInput.files?.[0];
+                        if (file) await uploadMaterial(course.id, file, uploadLabel, uploadInput);
+                    });
+                    uploadLabel.append(uploadInput);
+                    card.append(uploadLabel);
+                    list.append(card);
                 }
-            } else {
-                card.append(courseElement('p', 'No materials uploaded yet.', 'empty'));
+            } catch (error) {
+                console.error('StudyMate courses:', error);
+                list.replaceChildren(element('p', error.message || 'Failed to load courses.', 'empty'));
             }
-
-            // Each upload control is linked to this course's database ID.
-            const uploadLabel = courseElement('label', '📤 Upload PDF / PPTX', 'drop');
-            const uploadInput = document.createElement('input');
-            uploadInput.type = 'file';
-            uploadInput.accept = '.pdf,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation';
-            uploadInput.setAttribute('aria-label', 'Upload PDF or PPTX to ' + (course.course_code || 'course'));
-            uploadInput.addEventListener('change', async () => {
-                const file = uploadInput.files && uploadInput.files[0];
-                if (file) await uploadMaterial(course.id, file, uploadLabel, uploadInput);
-            });
-            uploadLabel.append(uploadInput);
-            card.append(uploadLabel);
-            list.append(card);
         }
-    } catch (error) {
-        console.error('StudyMate courses:', error);
-        list.replaceChildren(courseElement('p', error.message || 'Failed to load courses.', 'empty'));
-    }
-}
 
-// Upload a PDF or PPTX to the selected course through Django.
-async function uploadMaterial(courseId, file, label, input) {
-    const extension = file.name.toLowerCase().split('.').pop();
-    if (!['pdf', 'pptx'].includes(extension)) {
-        alert('Please select a PDF (.pdf) or PowerPoint (.pptx) file.');
-        input.value = '';
-        return;
-    }
-    if (file.size > 20 * 1024 * 1024) {
-        alert('File must be 20 MB or smaller.');
-        input.value = '';
-        return;
-    }
+        async function uploadMaterial(courseId, file, label, input) {
+            const extension = file.name.toLowerCase().split('.').pop();
+            if (!['pdf', 'pptx'].includes(extension)) {
+                alert('Please select a PDF (.pdf) or PowerPoint (.pptx) file.');
+                input.value = '';
+                return;
+            }
+            if (file.size > 20 * 1024 * 1024) {
+                alert('File must be 20 MB or smaller.');
+                input.value = '';
+                return;
+            }
+            const originalText = label.firstChild.textContent;
+            label.firstChild.textContent = '⏳ Uploading and indexing…';
+            label.classList.add('busy');
+            input.disabled = true;
+            try {
+                const data = new FormData();
+                data.append('course_id', String(courseId));
+                data.append('file', file);
+                await requestJson(API.upload, {
+                    method: 'POST', headers: { 'X-CSRFToken': csrfToken() }, body: data
+                });
+                showStatus('Material uploaded and indexed successfully.');
+                await loadCourses();
+            } catch (error) {
+                console.error('StudyMate material upload:', error);
+                alert(error.message || 'Material upload failed.');
+            } finally {
+                label.firstChild.textContent = originalText;
+                label.classList.remove('busy');
+                input.disabled = false;
+                input.value = '';
+            }
+        }
 
-    const token = getCsrfToken();
-    if (!token) {
-        alert('CSRF token missing. Log into Django and refresh this page.');
-        input.value = '';
-        return;
-    }
+        async function addCourse() {
+            const course_code = codeInput.value.trim();
+            const course_name = nameInput.value.trim();
+            if (!course_code || !course_name) {
+                showStatus('Please enter both course code and course name.', true);
+                (!course_code ? codeInput : nameInput).focus();
+                return;
+            }
+            addButton.disabled = true;
+            const originalText = addButton.textContent;
+            addButton.textContent = 'Saving…';
+            showStatus('');
+            try {
+                await requestJson(API.add, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken() },
+                    body: JSON.stringify({ course_code, course_name })
+                });
+                codeInput.value = '';
+                nameInput.value = '';
+                showStatus('Course added successfully.');
+                await loadCourses();
+            } catch (error) {
+                console.error('StudyMate Add Course:', error);
+                showStatus(error.message || 'Unable to add course.', true);
+            } finally {
+                addButton.disabled = false;
+                addButton.textContent = originalText;
+            }
+        }
 
-    const form = new FormData();
-    form.append('course_id', String(courseId));
-    form.append('file', file);
+        addButton.addEventListener('click', addCourse);
+        [codeInput, nameInput].forEach(input => input.addEventListener('keydown', event => {
+            if (event.key === 'Enter') addCourse();
+        }));
 
-    const originalLabel = label.firstChild.textContent;
-    label.firstChild.textContent = '⏳ Uploading and indexing…';
-    input.disabled = true;
-
-    try {
-        const response = await fetch('/courses/upload/', {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: { 'X-CSRFToken': token },
-            body: form
+        const menuButton = document.getElementById('userMenuButton');
+        const menu = document.getElementById('userMenu');
+        function toggleMenu(open) {
+            menu.classList.toggle('hide', !open);
+            menuButton.setAttribute('aria-expanded', String(open));
+        }
+        menuButton.addEventListener('click', event => {
+            event.stopPropagation();
+            toggleMenu(menu.classList.contains('hide'));
+        });
+        document.addEventListener('click', event => {
+            if (!menu.contains(event.target) && !menuButton.contains(event.target)) toggleMenu(false);
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') toggleMenu(false);
+        });
+        document.getElementById('logoutButton').addEventListener('click', () => {
+            document.getElementById('djangoLogoutForm').requestSubmit();
         });
 
-        if (response.redirected) {
-            throw new Error('Please sign in to Django again and refresh.');
-        }
-
-        const payload = await response.json().catch(() => ({}));
-        if (!response.ok) {
-            throw new Error(payload.error || 'Material upload failed (HTTP ' + response.status + ').');
-        }
-
-        alert('Material uploaded and indexed successfully! Reloading your courses…');
-        // Re-fetch from Django/MySQL so the uploaded material remains visible after refresh.
-        await rCourses();
-    } catch (error) {
-        console.error('StudyMate material upload:', error);
-        alert(error.message || 'Material upload failed.');
-    } finally {
-        input.disabled = false;
-        input.value = '';
-        label.firstChild.textContent = originalLabel;
-    }
-}
-
-// Add a course via the authenticated Django API (POST /courses/add/).
-// The old localStorage-only Add Course and fake upload handlers are removed.
-document.getElementById('addc').onclick = async () => {
-    const button = document.getElementById('addc');
-    const codeInput = document.getElementById('cc');
-    const nameInput = document.getElementById('cn');
-    const course_code = codeInput.value.trim();
-    const course_name = nameInput.value.trim();
-    if (!course_code || !course_name) {
-        alert('Please enter both course code and course name.');
-        (!course_code ? codeInput : nameInput).focus();
-        return;
-    }
-
-    const csrfToken = getCsrfToken();
-    if (!csrfToken) {
-        alert('Security token is missing. Refresh this page after signing into Django, then try again.');
-        return;
-    }
-
-    button.disabled = true;
-    const originalLabel = button.textContent;
-    button.textContent = 'Saving…';
-    try {
-        const response = await fetch('/courses/add/', {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': csrfToken
-            },
-            body: JSON.stringify({ course_code, course_name })
-        });
-        if (response.redirected) {
-            throw new Error('Your login session has expired. Sign in to Django and refresh.');
-        }
-        const data = await response.json();
-        if (!response.ok) {
-            throw new Error(data.error || 'Unable to save course (HTTP ' + response.status + ').');
-        }
-        codeInput.value = '';
-        nameInput.value = '';
-        await rCourses();
-    } catch (error) {
-        console.error('StudyMate Add Course:', error);
-        alert(error.message || 'Unable to add course.');
-    } finally {
-        button.disabled = false;
-        button.textContent = originalLabel;
-    }
-};
-
-// Fill the course dropdowns used by the chatbot and quiz with the current course list.
-function rSel(){
-    const o=S.courses.map(c=>`<option>${c.code} — ${c.name}</option>`).join(''); $('#askc').innerHTML=o; $('#qc').innerHTML=o; if(!$('#msgs').children.length)add('b', 'Hi '+first()+'! 👋 Ask me anything about your course. I only answer from your uploaded materials and I will show where each answer comes from.')
-}
-let mode=S.set.mode||'Simple';
-$$('#modes button').forEach(b=>b.classList.toggle('on', b.dataset.m===mode));
-$('#modes').onclick=e=>{
-    const b=e.target.closest('button'); if(!b)return; mode=b.dataset.m; $$('#modes button').forEach(x=>x.classList.toggle('on', x===b))
-};
-// Add a message bubble to the chatbot. 'w' chooses the style and 'h' is the message HTML.
-function add(w, h){
-    const d=document.createElement('div'); d.className='m '+w; d.innerHTML=h; $('#msgs').append(d); d.scrollIntoView({
-        block:'end'
-    }); return d
-}
-const ans={
-    Simple:'Branch coverage checks that every decision in your code (like an if) has been taken both ways, true and false, at least once.', Normal:'Branch coverage measures the percentage of branches (true/false outcomes of each decision) executed by your tests. 100% means every branch ran at least once.', Example:'For <code>if (x&gt;0)</code>, one test with x=5 covers the true branch. You also need x=-1 to cover the false branch. Both together give 100% branch coverage.', Exam:'<b>Definition:</b> % of decision outcomes exercised by tests. <b>Formula:</b> branches executed ÷ total branches × 100. <b>Note:</b> it subsumes statement coverage.'
-};
-// Handle a submitted chatbot question and show a demo answer after a short delay.
-function ask(){
-    const q=$('#q').value.trim(); if(!q)return; add('u', q.replace(/</g, '&lt;')); $('#q').value=''; const t=add('b', '🔎 Searching your materials…');
-    setTimeout(()=>{
-        t.innerHTML=/branch|coverage|test/i.test(q)?`${ans[mode]}<br/><span class="src">📄 Lecture3_Coverage.pdf · p.12</span><span class="src">📙 Week5_Integration.pptx · slide 7</span>`:`I couldn't find that in your materials. Try uploading the related slides, or rephrase using a term from your lecture. 📎`
-    },900)
-}
-$('#sendb').onclick=ask; $('#q').onkeydown=e=>{
-    if(e.key==='Enter')ask()
-};
-const BANK=[{
-    t:'Branch Coverage', q:'What does 100% branch coverage guarantee?', o:['Every line ran', 'Every decision was true and false at least once', 'No bugs remain', 'All paths were run'], a:1, src:'Lecture3_Coverage.pdf · p.12'
-},
-{
-    t:'Unit Testing', q:'A unit test should mainly test…', o:['The whole system', 'One small piece in isolation', 'Only the database', 'The user interface'], a:1, src:'Lecture2_Unit.pdf · p.5'
-},
-{
-    t:'Integration Testing', q:'Integration testing mainly finds problems in…', o:['Typos', 'Interactions between modules', 'Colour choices', 'Variable names'], a:1, src:'Week5_Integration.pptx · slide 7'
-},
-{
-    t:'Branch Coverage', q:'For one if-else, the minimum tests for full branch coverage is…', o:['1', '2', '3', '4'], a:1, src:'Lecture3_Coverage.pdf · p.14'
-},
-{
-    t:'Unit Testing', q:'Which is a good unit-test habit?', o:['Depend on test order', 'Keep tests independent', 'Use production data', 'Skip assertions'], a:1, src:'Lecture2_Unit.pdf · p.9'
-}];
-let run;
-$('#qgo').onclick=()=>{
-    const tp=$('#qtp').value, n=+$('#qn2').value; let l=BANK.filter(b=>tp==='All topics'||b.t===tp); if(!l.length)l=BANK; run={
-        l:l.slice(0, n), i:0, a:[]
-    };$('#qsetup').classList.add('hide'); $('#qres').classList.add('hide'); rq()
-};
-// Display the current quiz question and its answer buttons.
-function rq(){
-    const c=$('#qrun'), x=run.l[run.i]; c.classList.remove('hide');
-    c.innerHTML=`<div class="tb"><span class="tag">${x.t}</span><span class="tag">Question ${run.i+1} of ${run.l.length}</span></div><div class="bar"><div style="width:${run.i/run.l.length*100}%"></div></div><h3>${x.q}</h3>${x.o.map((o,i)=>`<button class="opt" data-i="${i}">${
-        'ABCD'[i]
-    }. ${
-        o
-    }
-    </button>`).join('')}`
-}
-$('#qrun').onclick=e=>{
-    const b=e.target.closest('.opt'); if(!b)return; run.a.push(+b.dataset.i); b.classList.add('sel'); setTimeout(()=>{
-        run.i++; run.i<run.l.length?rq():fin()
-    },350)
-};
-// Calculate the quiz score, update topic progress, and display the result summary.
-function fin(){
-    setTimeout(save, 0); $('#qrun').classList.add('hide'); const r=run.l.map((x, i)=>({
-        x, ok:run.a[i]===x.a, pick:run.a[i]
-    })), sc=Math.round(r.filter(z=>z.ok).length/r.length*100);
-    const tp=$('#qtp').value; S.hist.unshift({
-        t:tp, s:sc, d:'Today'
-    }); r.forEach(z=>{
-        S.topics[z.x.t]=Math.round((S.topics[z.x.t]+(z.ok?100:0))/2)
-    });
-    $('#qres').classList.remove('hide'); $('#qres').innerHTML=`<div class="card"><h3>${sc>=80?'🎉 Excellent work!':sc>=50?'👍 Good effort!':'🌱 Good start, let’s improve'}</h3><div class="stat"><b>${sc}%</b><span>${r.filter(z=>z.ok).length} of ${r.length} correct</span></div>
- ${r.filter(z=>!z.ok).map(z=>`<div class="rev"><b>${
-        z.x.q
-    }
-    </b><br/>Your answer: ${
-        z.x.o[z.pick]
-    }
-    <br/>Correct: ${
-        z.x.o[z.x.a]
-    }
-    <br/><span class="src">📄 ${
-        z.x.src
-    }
-    </span></div>`).join('')||'<p class="empty">No mistakes. Amazing! 🌟</p>'}
- <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn" id="again">🔁 Practice similar questions</button><button class="btn ghost" data-go="prog" id="seep">📈 See my progress</button></div></div>`;
-    $('#again').onclick=()=>{
-        $('#qres').classList.add('hide'); $('#qsetup').classList.remove('hide')
-    };$('#seep').onclick=()=>show('prog')
-}
-// Build the progress page, including topic scores, a study plan, and quiz history.
-function prog(){
-    const ts=Object.entries(S.topics).sort((a, b)=>a[1]-b[1]); $('#tacc').innerHTML=ts.map(t=>bar(t[0], t[1])).join('');
-    const w=ts[0]; $('#plan').innerHTML=w[1]<60?`<p style="font-size:14px;margin-bottom:10px"><b>${w[0]}</b> needs the most work (${w[1]}%).</p><ol style="padding-left:18px;font-size:14px;display:grid;gap:6px"><li>📖 Review the ${w[0]} slides</li><li>✍️ Solve 3 easy questions</li><li>📝 Attempt a medium quiz</li><li>🔍 Review your mistakes</li><li>🔁 Retry the quiz</li></ol><button class="btn" style="margin-top:14px" data-go="quiz" id="pp">Practice ${w[0]}</button>`:'<p style="font-size:14px">All topics are looking strong. Try a Hard quiz to stretch yourself! 🚀</p>';
-    const p=$('#pp'); if(p)p.onclick=()=>{
-        S.pick=w[0]; save(); show('quiz')
-    };
-    $('#hist').innerHTML=S.hist.map(h=>`<div class="file"><span>📝 ${h.t} <span style="color:var(--muted)">· ${h.d}</span></span><span class="tag ${h.s>=70?'ok':h.s<50?'bad':''}">${h.s}%</span></div>`).join('')
-}
-// Escape special HTML characters before inserting a user's name into the page.
-const esc=t=>String(t).replace(/[&<>]/g, c=>({
-    '&':'&amp;', '<':'&lt;', '>':'&gt;'
-}
-[c]));
-const su=document.querySelector('.su');
-if(su){
-    su.innerHTML=`<button class="ub" aria-haspopup="true" aria-expanded="false"><i>🧑‍🎓</i><span>${esc(S.set.name)}<br/><small>${esc(S.set.prog)}</small></span><b>▾</b></button>
- <div class="um hide" role="menu"><a href="StudyMate_settings.html">⚙️ Settings</a><a href="StudyMate_progress.html">📈 My progress</a><button type="button" id="lo">🚪 Log out</button></div>`;
-    const ub=su.querySelector('.ub'), um=su.querySelector('.um');
-    const tog=o=>{
-        um.classList.toggle('hide', !o); ub.setAttribute('aria-expanded', o)
-    };
-    ub.onclick=e=>{
-        e.stopPropagation(); tog(um.classList.contains('hide'))
-    };
-    document.addEventListener('click', e=>{
-        if(!um.contains(e.target))tog(false)
-    });
-    document.addEventListener('keydown', e=>{
-        if(e.key==='Escape')tog(false)
-    });
-    su.querySelector('#lo').onclick=()=>{
-        document.getElementById('django-logout-form').requestSubmit();
-    }
-}
-function settings(){
-    const s=S.set; $('#sn').value=s.name; $('#se').value=s.email; $('#sp').value=s.prog; $('#sm').value=s.mode; $('#sg').value=s.goal; $('#sr').value=s.rem||'Off';
-    const mk=()=>$$('#th button').forEach(b=>b.classList.toggle('on', b.dataset.t===s.theme)); mk();
-    $('#th').onclick=e=>{
-        const b=e.target.closest('button'); if(!b)return; s.theme=b.dataset.t; theme(); save(); mk()
-    };
-    $('#sv').onclick=()=>{
-        Object.assign(s, {
-            name:$('#sn').value.trim()||'Student', email:$('#se').value.trim(), prog:$('#sp').value.trim(), mode:$('#sm').value, goal:+$('#sg').value, rem:$('#sr').value
-        }); save(); $('#sm2').classList.remove('hide'); setTimeout(()=>location.reload(), 700)
-    };
-    $('#rst').onclick=()=>{
-        if(confirm('Reset all demo data (courses, quizzes and settings)?')){
-            try{
-                localStorage.removeItem(KEY)
-            }
-            catch(e){
-            }
-            location.reload()
-        }
-    };
-    $('#lo2').onclick=()=>{
-        document.getElementById('django-logout-form').requestSubmit();
-    }
-}
-const PG=PAGE;
-({
-    dash, courses:rCourses, ask:rSel, quiz:()=>{
-        rSel(); if(S.pick){
-            $('#qtp').value=S.pick
-        }
-    },prog, settings
-}
-[PG]||(()=>{
-}))();
-
-// Games navigation: open the separate Games page when a Games button is clicked.
-document.querySelectorAll('button[data-v="games"]').forEach((button) => {
-    button.addEventListener('click', () => {
-        window.location.href = 'StudyMate_games.html';
-    });
-});
-</script>
+        loadCourses();
+    </script>
 </body>
 </html>
