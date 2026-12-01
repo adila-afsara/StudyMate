@@ -8,6 +8,8 @@ from . import quiz_views
 from . import progress_views
 from . import handwritten_views
 from . import handwritten_rag_views
+from . import game_views
+
 
 
 urlpatterns = [
@@ -191,4 +193,40 @@ path(
 ),
 
 
+# ============================================================
+# LEARNING GAMES
+# ============================================================
+
+# Games page
+path(
+    "games/",
+    game_views.games_page,
+    name="games_page"
+),
+
+# Load student's indexed lecture materials
+path(
+    "games/materials/",
+    game_views.game_materials,
+    name="game_materials"
+),
+
+# Generate a Gemini-powered game
+path(
+    "games/start/",
+    game_views.start_game,
+    name="start_game"
+),
+
+# Submit answers and save the result
+path(
+    "games/submit/",
+    game_views.submit_game,
+    name="submit_game"
+),
+path(
+    "games/check-move/",
+    game_views.check_game_move,
+    name="check_game_move"
+),
 ]
